@@ -168,6 +168,88 @@
             ]
         },
         {
+            "file": "A/file1.cpp",
+            "lines": [
+                {
+                    "line_number": 1,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "2cfc07b9a0f8cdd3eb4553562d5875b6"
+                },
+                {
+                    "line_number": 3,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        2
+                    ],
+                    "count": 1,
+                    "branches": [
+                        {
+                            "count": 0,
+                            "fallthrough": true,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 3
+                        },
+                        {
+                            "count": 1,
+                            "fallthrough": false,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 4
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "conditionno": 0,
+                            "count": 2,
+                            "covered": 1,
+                            "not_covered_false": [],
+                            "not_covered_true": [
+                                0
+                            ]
+                        }
+                    ],
+                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747"
+                },
+                {
+                    "line_number": 4,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        3
+                    ],
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e"
+                },
+                {
+                    "line_number": 6,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        4
+                    ],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z3fooi",
+                    "demangled_name": "foo(int)",
+                    "lineno": 1,
+                    "execution_count": 1,
+                    "blocks_percent": 75.0,
+                    "pos": [
+                        "1:5",
+                        "8:1"
+                    ]
+                }
+            ]
+        },
+        {
             "file": "A/File2.cpp",
             "lines": [
                 {
@@ -252,170 +334,6 @@
                     "pos": [
                         "8:5",
                         "12:1"
-                    ]
-                }
-            ]
-        },
-        {
-            "file": "A/File4.cpp",
-            "lines": [
-                {
-                    "line_number": 1,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "12ad0375e88bc9a7418a8d84c0757032"
-                },
-                {
-                    "line_number": 3,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        2
-                    ],
-                    "count": 1,
-                    "branches": [
-                        {
-                            "count": 1,
-                            "fallthrough": true,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 3
-                        },
-                        {
-                            "count": 0,
-                            "fallthrough": false,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 4
-                        }
-                    ],
-                    "conditions": [
-                        {
-                            "conditionno": 0,
-                            "count": 2,
-                            "covered": 1,
-                            "not_covered_false": [
-                                0
-                            ],
-                            "not_covered_true": []
-                        }
-                    ],
-                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747"
-                },
-                {
-                    "line_number": 4,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        3
-                    ],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e"
-                },
-                {
-                    "line_number": 6,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        4
-                    ],
-                    "count": 0,
-                    "branches": [],
-                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228"
-                }
-            ],
-            "functions": [
-                {
-                    "name": "_Z6foobari",
-                    "demangled_name": "foobar(int)",
-                    "lineno": 1,
-                    "execution_count": 1,
-                    "blocks_percent": 75.0,
-                    "pos": [
-                        "1:5",
-                        "8:1"
-                    ]
-                }
-            ]
-        },
-        {
-            "file": "A/file1.cpp",
-            "lines": [
-                {
-                    "line_number": 1,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "2cfc07b9a0f8cdd3eb4553562d5875b6"
-                },
-                {
-                    "line_number": 3,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        2
-                    ],
-                    "count": 1,
-                    "branches": [
-                        {
-                            "count": 0,
-                            "fallthrough": true,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 3
-                        },
-                        {
-                            "count": 1,
-                            "fallthrough": false,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 4
-                        }
-                    ],
-                    "conditions": [
-                        {
-                            "conditionno": 0,
-                            "count": 2,
-                            "covered": 1,
-                            "not_covered_false": [],
-                            "not_covered_true": [
-                                0
-                            ]
-                        }
-                    ],
-                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747"
-                },
-                {
-                    "line_number": 4,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        3
-                    ],
-                    "count": 0,
-                    "branches": [],
-                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e"
-                },
-                {
-                    "line_number": 6,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        4
-                    ],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228"
-                }
-            ],
-            "functions": [
-                {
-                    "name": "_Z3fooi",
-                    "demangled_name": "foo(int)",
-                    "lineno": 1,
-                    "execution_count": 1,
-                    "blocks_percent": 75.0,
-                    "pos": [
-                        "1:5",
-                        "8:1"
                     ]
                 }
             ]
@@ -553,6 +471,88 @@
                     "pos": [
                         "8:5",
                         "15:1"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "A/File4.cpp",
+            "lines": [
+                {
+                    "line_number": 1,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "12ad0375e88bc9a7418a8d84c0757032"
+                },
+                {
+                    "line_number": 3,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        2
+                    ],
+                    "count": 1,
+                    "branches": [
+                        {
+                            "count": 1,
+                            "fallthrough": true,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 3
+                        },
+                        {
+                            "count": 0,
+                            "fallthrough": false,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 4
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "conditionno": 0,
+                            "count": 2,
+                            "covered": 1,
+                            "not_covered_false": [
+                                0
+                            ],
+                            "not_covered_true": []
+                        }
+                    ],
+                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747"
+                },
+                {
+                    "line_number": 4,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        3
+                    ],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e"
+                },
+                {
+                    "line_number": 6,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        4
+                    ],
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z6foobari",
+                    "demangled_name": "foobar(int)",
+                    "lineno": 1,
+                    "execution_count": 1,
+                    "blocks_percent": 75.0,
+                    "pos": [
+                        "1:5",
+                        "8:1"
                     ]
                 }
             ]
