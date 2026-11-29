@@ -491,9 +491,7 @@ def write_report(
             else cdata.properties["sourcefile"]
         )
 
-    filecov_list = sorted(
-        covdata.filecov(recurse=True), key=lambda x: str(x.filename).lower()
-    )
+    filecov_list = sorted(covdata.filecov(recurse=True))
     previous_filecov: FileCoverage | None = None
     for filecov in filecov_list:
         _update_properties(filecov)
@@ -730,9 +728,7 @@ def write_source_pages(
     """Write a page for each source file."""
     error_no_files_not_found = 0
     all_functions = {}
-    for filecov in sorted(
-        covdata.filecov(recurse=True), key=lambda filecov: filecov.filename
-    ):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         file_data, functions, file_not_found = get_file_data(
             options, root_info, filecov
         )
@@ -785,9 +781,7 @@ def write_single_page(
     error_no_files_not_found = 0
     files = []
     all_functions = {}
-    for filecov in sorted(
-        covdata.filecov(recurse=True), key=lambda filecov: filecov.filename
-    ):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         file_data, functions, file_not_found = get_file_data(
             options, root_info, filecov
         )

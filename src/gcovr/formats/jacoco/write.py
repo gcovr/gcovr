@@ -38,9 +38,7 @@ def write_report(
     # Generate the coverage output (on a per-package basis)
     packages = dict[str, PackageData]()
 
-    for filecov in sorted(
-        covdata.filecov(recurse=True), key=lambda filecov: filecov.filename
-    ):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         filename = filecov.presentable_filename(options.root_filter)
         if "/" in filename:
             directory, fname = filename.rsplit("/", 1)

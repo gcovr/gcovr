@@ -165,9 +165,7 @@ def write_report(
 
     # Loop through each coverage file collecting details
     json_dict["source_files"] = []
-    for filecov in sorted(
-        covdata.filecov(recurse=True), key=lambda filecov: filecov.filename
-    ):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         # File data has been compiled
         json_dict["source_files"].append(_make_source_file(filecov, options))
 

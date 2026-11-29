@@ -133,8 +133,8 @@ class CoverageContainer:
     def serialize(self, options: Options) -> list[dict[str, Any]]:
         """Serialize the object."""
         data = list[dict[str, Any]]()
-        for value in sorted(self.filecov(recurse=True), key=lambda cov: cov.filename):
-            data.append(value.serialize(options))
+        for filecov in sorted(self.filecov(recurse=True)):
+            data.append(filecov.serialize(options))
         return data
 
     @classmethod

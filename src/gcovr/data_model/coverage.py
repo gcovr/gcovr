@@ -2619,6 +2619,31 @@ class FileCoverage(CoverageBase):
         self.__properties = dict[str, Any]()
         self.__linecov_by_function = CoverageDict[str, list[LineCoverage]]()
 
+    def __lt__(self, other: FileCoverage) -> bool:
+        """Compare the filename ignoring case."""
+
+        def __convert_to_int_if_possible(text: str) -> int | str:
+            return int(text) if text.isdigit() else text
+
+        def __to_key(filecov: FileCoverage) -> list[int | str]:
+
+            return [
+                __convert_to_int_if_possible(part)
+                for part in re.split(
+                    r"([0-9]+)", filecov.filename.as_posix().casefold()
+                )
+            ]
+
+        self_parts = __to_key(self)
+        other_parts = __to_key(other)
+        for a, b in zip(self_parts, other_parts, strict=False):
+            if a < b:  # type: ignore[operator] # The list items are always alternating and have the same type
+                return True
+            if a > b:  # type: ignore[operator] # The list items are always alternating and have the same type
+                return False
+
+        return len(self_parts) < len(other_parts)
+
     @property
     def properties(self) -> dict[str, Any]:
         """Get the user defined properties."""

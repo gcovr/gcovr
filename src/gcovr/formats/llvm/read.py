@@ -118,7 +118,7 @@ def read_report(options: Options) -> CoverageContainer:
         for profraw_file in profraw_files:
             profraw_file.unlink()
 
-    for filecov in covdata.filecov(recurse=True):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         source_lines = read_source_file(
             options.source_encoding,
             filecov.filename,
@@ -269,7 +269,7 @@ def read_json(
         read_json_files(data_source, data, options, merge_options, covdata, version)
         read_json_functions(data_source, data, options, merge_options, covdata)
 
-    for filecov in covdata.filecov(recurse=True):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         activate_trace_logging = not is_file_excluded(
             "trace",
             filecov.filename,

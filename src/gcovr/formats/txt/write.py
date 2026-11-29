@@ -167,7 +167,7 @@ def write_summary_report(
             for current_diff in CoverageDiff:
                 filecov_list = [
                     filecov
-                    for filecov in covdata.filecov(recurse=True)
+                    for filecov in sorted(covdata.filecov(recurse=True))
                     if filecov.diff == current_diff
                 ]
                 if filecov_list:
