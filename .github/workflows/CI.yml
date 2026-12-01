@@ -455,6 +455,7 @@ jobs:
           gh release create --notes-file release_notes.md ${TAG_NAME} build/*
         env:
           TAG_NAME: ${{ needs.build-package.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
 
   # -----------------------------------------------------------------------------------------------
   publish-pypi:
