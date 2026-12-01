@@ -20,7 +20,7 @@ Relative filters for ``--gcov-filter`` only work with cwd as root
      - :ref:`release_4_0`
 
    * - Fixed
-     - :ref:`next_release`, :issue:`1342`
+     - :ref:`release_8_9`, :issue:`1342`
 
 When checking the filter the filename is resolved to current
 working directory instead of the root directory.
@@ -36,7 +36,7 @@ In detailed HTML report the link to parent does't work
      - :ref:`release_8_8`
 
    * - Fixed
-     - :ref:`next_release`, :issue:`1339`
+     - :ref:`release_8_9`, :issue:`1339`
 
 The link always contains the filename of the parent folder but
 the page is only generated in nested reports.
