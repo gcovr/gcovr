@@ -366,7 +366,7 @@ def main(version: str, for_file: str | None = None) -> None:
 
             if handlers:
                 encoding = "UTF-8"
-                if "encoding-report-" in fullname.parts:
+                if any("encoding-report-" in p for p in fullname.parts):
                     encoding = (
                         fullname.as_posix().split("encoding-report-")[1].split("/")[0]
                     )
