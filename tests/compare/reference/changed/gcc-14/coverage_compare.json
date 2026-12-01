@@ -276,6 +276,97 @@
             }
         },
         {
+            "file": "subdir/A/file1.cpp",
+            "lines": [
+                {
+                    "line_number": 1,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [],
+                    "count": 2,
+                    "branches": [],
+                    "gcovr/md5": "2cfc07b9a0f8cdd3eb4553562d5875b6",
+                    "gcovr/diff": "Added"
+                },
+                {
+                    "line_number": 3,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        2
+                    ],
+                    "count": 2,
+                    "branches": [
+                        {
+                            "count": 0,
+                            "fallthrough": true,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 3,
+                            "gcovr/diff": "Added"
+                        },
+                        {
+                            "count": 2,
+                            "fallthrough": false,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 4,
+                            "gcovr/diff": "Added"
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "conditionno": 0,
+                            "count": 2,
+                            "covered": 1,
+                            "not_covered_false": [],
+                            "not_covered_true": [
+                                0
+                            ],
+                            "gcovr/diff": "Added"
+                        }
+                    ],
+                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747",
+                    "gcovr/diff": "Added"
+                },
+                {
+                    "line_number": 4,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        3
+                    ],
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e",
+                    "gcovr/diff": "Added"
+                },
+                {
+                    "line_number": 6,
+                    "function_name": "_Z3fooi",
+                    "block_ids": [
+                        4
+                    ],
+                    "count": 2,
+                    "branches": [],
+                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228",
+                    "gcovr/diff": "Added"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z3fooi",
+                    "demangled_name": "foo(int)",
+                    "lineno": 1,
+                    "execution_count": 2,
+                    "blocks_percent": 75.0,
+                    "pos": [
+                        "1:5",
+                        "8:1"
+                    ],
+                    "gcovr/diff": "Added"
+                }
+            ],
+            "gcovr/diff": "Added"
+        },
+        {
             "file": "subdir/A/File2.cpp",
             "lines": [
                 {
@@ -412,229 +503,6 @@
                 "lines": "Approximately equal",
                 "filename": "Strictly equal"
             }
-        },
-        {
-            "file": "subdir/A/File4.cpp",
-            "lines": [
-                {
-                    "line_number": 1,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "12ad0375e88bc9a7418a8d84c0757032",
-                    "gcovr/diff": "Approximately equal",
-                    "gcovr/diff_details": {
-                        "branches": "Strictly equal",
-                        "block_ids": "Strictly equal",
-                        "count": "Approximately equal",
-                        "demangled_function_name": "Strictly equal",
-                        "excluded": "Strictly equal"
-                    }
-                },
-                {
-                    "line_number": 3,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        2
-                    ],
-                    "count": 1,
-                    "branches": [
-                        {
-                            "count": 1,
-                            "fallthrough": true,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 3,
-                            "gcovr/diff": "Approximately equal",
-                            "gcovr/diff_details": {
-                                "count": "Approximately equal",
-                                "destination_block_id": "Strictly equal",
-                                "excluded": "Strictly equal",
-                                "fallthrough": "Strictly equal",
-                                "source_block_id": "Strictly equal",
-                                "throw": "Strictly equal"
-                            }
-                        },
-                        {
-                            "count": 0,
-                            "fallthrough": false,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 4,
-                            "gcovr/diff": "Strictly equal"
-                        }
-                    ],
-                    "conditions": [
-                        {
-                            "conditionno": 0,
-                            "count": 2,
-                            "covered": 1,
-                            "not_covered_false": [
-                                0
-                            ],
-                            "not_covered_true": [],
-                            "gcovr/diff": "Strictly equal"
-                        }
-                    ],
-                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747",
-                    "gcovr/diff": "Approximately equal",
-                    "gcovr/diff_details": {
-                        "branches": "Approximately equal",
-                        "conditions": "Strictly equal",
-                        "block_ids": "Strictly equal",
-                        "count": "Approximately equal",
-                        "demangled_function_name": "Strictly equal",
-                        "excluded": "Strictly equal"
-                    }
-                },
-                {
-                    "line_number": 4,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        3
-                    ],
-                    "count": 1,
-                    "branches": [],
-                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e",
-                    "gcovr/diff": "Approximately equal",
-                    "gcovr/diff_details": {
-                        "branches": "Strictly equal",
-                        "block_ids": "Strictly equal",
-                        "count": "Approximately equal",
-                        "demangled_function_name": "Strictly equal",
-                        "excluded": "Strictly equal"
-                    }
-                },
-                {
-                    "line_number": 6,
-                    "function_name": "_Z6foobari",
-                    "block_ids": [
-                        4
-                    ],
-                    "count": 0,
-                    "branches": [],
-                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228",
-                    "gcovr/diff": "Strictly equal"
-                }
-            ],
-            "functions": [
-                {
-                    "name": "_Z6foobari",
-                    "demangled_name": "foobar(int)",
-                    "lineno": 1,
-                    "execution_count": 1,
-                    "blocks_percent": 75.0,
-                    "pos": [
-                        "1:5",
-                        "8:1"
-                    ],
-                    "gcovr/diff": "Approximately equal",
-                    "gcovr/diff_details": {
-                        "blocks_percent": "Strictly equal",
-                        "excluded": "Strictly equal",
-                        "execution_count": "Approximately equal",
-                        "pos": "Strictly equal"
-                    }
-                }
-            ],
-            "gcovr/diff": "Approximately equal",
-            "gcovr/diff_details": {
-                "functions": "Approximately equal",
-                "lines": "Approximately equal",
-                "filename": "Strictly equal"
-            }
-        },
-        {
-            "file": "subdir/A/file1.cpp",
-            "lines": [
-                {
-                    "line_number": 1,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [],
-                    "count": 2,
-                    "branches": [],
-                    "gcovr/md5": "2cfc07b9a0f8cdd3eb4553562d5875b6",
-                    "gcovr/diff": "Added"
-                },
-                {
-                    "line_number": 3,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        2
-                    ],
-                    "count": 2,
-                    "branches": [
-                        {
-                            "count": 0,
-                            "fallthrough": true,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 3,
-                            "gcovr/diff": "Added"
-                        },
-                        {
-                            "count": 2,
-                            "fallthrough": false,
-                            "throw": false,
-                            "source_block_id": 2,
-                            "destination_block_id": 4,
-                            "gcovr/diff": "Added"
-                        }
-                    ],
-                    "conditions": [
-                        {
-                            "conditionno": 0,
-                            "count": 2,
-                            "covered": 1,
-                            "not_covered_false": [],
-                            "not_covered_true": [
-                                0
-                            ],
-                            "gcovr/diff": "Added"
-                        }
-                    ],
-                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747",
-                    "gcovr/diff": "Added"
-                },
-                {
-                    "line_number": 4,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        3
-                    ],
-                    "count": 0,
-                    "branches": [],
-                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e",
-                    "gcovr/diff": "Added"
-                },
-                {
-                    "line_number": 6,
-                    "function_name": "_Z3fooi",
-                    "block_ids": [
-                        4
-                    ],
-                    "count": 2,
-                    "branches": [],
-                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228",
-                    "gcovr/diff": "Added"
-                }
-            ],
-            "functions": [
-                {
-                    "name": "_Z3fooi",
-                    "demangled_name": "foo(int)",
-                    "lineno": 1,
-                    "execution_count": 2,
-                    "blocks_percent": 75.0,
-                    "pos": [
-                        "1:5",
-                        "8:1"
-                    ],
-                    "gcovr/diff": "Added"
-                }
-            ],
-            "gcovr/diff": "Added"
         },
         {
             "file": "subdir/A/file3.cpp",
@@ -787,6 +655,138 @@
                 }
             ],
             "gcovr/diff": "Removed"
+        },
+        {
+            "file": "subdir/A/File4.cpp",
+            "lines": [
+                {
+                    "line_number": 1,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "12ad0375e88bc9a7418a8d84c0757032",
+                    "gcovr/diff": "Approximately equal",
+                    "gcovr/diff_details": {
+                        "branches": "Strictly equal",
+                        "block_ids": "Strictly equal",
+                        "count": "Approximately equal",
+                        "demangled_function_name": "Strictly equal",
+                        "excluded": "Strictly equal"
+                    }
+                },
+                {
+                    "line_number": 3,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        2
+                    ],
+                    "count": 1,
+                    "branches": [
+                        {
+                            "count": 1,
+                            "fallthrough": true,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 3,
+                            "gcovr/diff": "Approximately equal",
+                            "gcovr/diff_details": {
+                                "count": "Approximately equal",
+                                "destination_block_id": "Strictly equal",
+                                "excluded": "Strictly equal",
+                                "fallthrough": "Strictly equal",
+                                "source_block_id": "Strictly equal",
+                                "throw": "Strictly equal"
+                            }
+                        },
+                        {
+                            "count": 0,
+                            "fallthrough": false,
+                            "throw": false,
+                            "source_block_id": 2,
+                            "destination_block_id": 4,
+                            "gcovr/diff": "Strictly equal"
+                        }
+                    ],
+                    "conditions": [
+                        {
+                            "conditionno": 0,
+                            "count": 2,
+                            "covered": 1,
+                            "not_covered_false": [
+                                0
+                            ],
+                            "not_covered_true": [],
+                            "gcovr/diff": "Strictly equal"
+                        }
+                    ],
+                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747",
+                    "gcovr/diff": "Approximately equal",
+                    "gcovr/diff_details": {
+                        "branches": "Approximately equal",
+                        "conditions": "Strictly equal",
+                        "block_ids": "Strictly equal",
+                        "count": "Approximately equal",
+                        "demangled_function_name": "Strictly equal",
+                        "excluded": "Strictly equal"
+                    }
+                },
+                {
+                    "line_number": 4,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        3
+                    ],
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "2c49a86f5754f8103995fc6d32bc207e",
+                    "gcovr/diff": "Approximately equal",
+                    "gcovr/diff_details": {
+                        "branches": "Strictly equal",
+                        "block_ids": "Strictly equal",
+                        "count": "Approximately equal",
+                        "demangled_function_name": "Strictly equal",
+                        "excluded": "Strictly equal"
+                    }
+                },
+                {
+                    "line_number": 6,
+                    "function_name": "_Z6foobari",
+                    "block_ids": [
+                        4
+                    ],
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "9e509d19a37174e72bead0ea24176228",
+                    "gcovr/diff": "Strictly equal"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z6foobari",
+                    "demangled_name": "foobar(int)",
+                    "lineno": 1,
+                    "execution_count": 1,
+                    "blocks_percent": 75.0,
+                    "pos": [
+                        "1:5",
+                        "8:1"
+                    ],
+                    "gcovr/diff": "Approximately equal",
+                    "gcovr/diff_details": {
+                        "blocks_percent": "Strictly equal",
+                        "excluded": "Strictly equal",
+                        "execution_count": "Approximately equal",
+                        "pos": "Strictly equal"
+                    }
+                }
+            ],
+            "gcovr/diff": "Approximately equal",
+            "gcovr/diff_details": {
+                "functions": "Approximately equal",
+                "lines": "Approximately equal",
+                "filename": "Strictly equal"
+            }
         },
         {
             "file": "subdir/A/file7.cpp",

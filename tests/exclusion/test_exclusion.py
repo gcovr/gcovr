@@ -973,8 +973,14 @@ def test_gcov_exclude(gcovr_exec: "GcovrExecFixture") -> None:
         "--root=subdir",
         "--gcov-exclude-directory=.*/A/C(?:/.*)?",
         "--gcov-filter=.*",
-        "--gcov-exclude=subdir#A#[Ff]ile.\\.cpp\\.gcov",
-        "--gcov-exclude=[Ff]ile.\\.cpp##.*",
+        *(
+            ("--gcov-exclude=subdir/[Ff]ile.##.*",)
+            if USE_GCC_JSON_INTERMEDIATE_FORMAT
+            else (
+                "--gcov-exclude=subdir#A#[Ff]ile.\\.cpp\\.gcov",
+                "--gcov-exclude=[Ff]ile.\\.cpp##.*",
+            )
+        ),
         "--json-pretty",
         "--json=coverage.json",
     ]

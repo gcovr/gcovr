@@ -63,16 +63,17 @@ def test(gcovr_exec: "GcovrExecFixture", *, activate_trace: bool) -> None:
     )
     for filename in ["File2", "File4"]:
         regex = re.compile(
-            rf"^\(TRACE\) Running gcov in .+: .+{filename}.cpp.gcda .+$", re.MULTILINE
+            rf"^\(TRACE\) Running gcov in .+: .+/{filename}\.cpp\.gcda .+$",
+            re.MULTILINE,
         )
         check_function(
             regex.search(gcovr_exec.err),
-            f"Expected TRACE log running gcov for {filename} found.",
+            f"{'Expected' if check_function == check.is_true else 'Unexpected'} TRACE log running gcov for {filename} found.",
         )
         regex = re.compile(rf"^\(TRACE\) STDOUT >>File .+{filename}.+$", re.MULTILINE)
         check_function(
             regex.search(gcovr_exec.err),
-            f"Expected TRACE log for gcov stdout of {filename} found.",
+            f"{'Expected' if check_function == check.is_true else 'Unexpected'} TRACE log for gcov stdout of {filename} found.",
         )
         regex = re.compile(
             rf"^\(TRACE\) Parsing gcov data file .+{filename}.+:$", re.MULTILINE

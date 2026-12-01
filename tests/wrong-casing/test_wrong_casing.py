@@ -24,6 +24,7 @@ if typing.TYPE_CHECKING:
 
 
 @pytest.mark.json
+@pytest.mark.txt
 def test(gcovr_exec: "GcovrExecFixture") -> None:
     """Test workspace coverage."""
     gcovr_exec.gcovr(
@@ -31,7 +32,10 @@ def test(gcovr_exec: "GcovrExecFixture") -> None:
         "--gcov-use-existing-files",
         "--json-pretty",
         "--json=coverage.json",
+        "--txt=coverage.txt",
         "main.case_1.gcov",
         "data",
+        use_main=False,
     )
     gcovr_exec.compare_json()
+    gcovr_exec.compare_txt()

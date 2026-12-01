@@ -17,6 +17,7 @@
 
 """GCOVR SonarQube report."""
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lxml import etree  # nosec # We only write XML files
@@ -31,7 +32,7 @@ if TYPE_CHECKING:
 
 
 def write_report(
-    covdata: CoverageContainer, output_file: str, options: Options
+    covdata: CoverageContainer, output_file: Path, options: Options
 ) -> None:
     """Write an XML report in the SonarQube generic coverage format."""
     if not any(
@@ -45,9 +46,7 @@ def write_report(
     root_elem = etree.Element("coverage")
     root_elem.set("version", "1")
 
-    for filecov in sorted(
-        covdata.filecov(recurse=True), key=lambda filecov: filecov.filename
-    ):
+    for filecov in sorted(covdata.filecov(recurse=True)):
         filename = filecov.presentable_filename(options.root_filter)
 
         file_node = etree.Element("file")
