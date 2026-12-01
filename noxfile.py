@@ -1,7 +1,7 @@
 #  ************************** Copyrights and license ***************************
 #
-# This file is part of gcovr 8.8+main, a parsing and reporting tool for gcov.
-# https://gcovr.com/en/main
+# This file is part of gcovr 8.9, a parsing and reporting tool for gcov.
+# https://gcovr.com/en/8.9
 #
 # _____________________________________________________________________________
 #
@@ -689,7 +689,7 @@ def html2jpeg(session: nox.Session) -> None:
 
         def screenshot(html: Path, jpeg: Path, size: tuple[int, int]) -> None:
             def read_file(file: Path) -> str:
-                return " ".join(file.read_text(encoding="utf-8")).replace("\n", "")
+                return file.read_text(encoding="utf-8").replace("\n", "")
 
             content = re.sub(
                 r'<link rel="stylesheet" href="([^"]+)"/>',
