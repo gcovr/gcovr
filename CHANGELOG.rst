@@ -3,12 +3,10 @@
 .. program is needed to resolve option links
 .. program::  gcovr
 
-.. _next_release:
+.. _release_8_9:
 
-Next Release
-------------
-
-Breaking changes:
+8.9 (01 December 2026)
+----------------------
 
 New features and notable changes:
 
@@ -38,8 +36,6 @@ Bug fixes and small improvements:
 - Fix relative filters for :option:`--gcov-filter` if :option:`--root` isn't
   current working directory. (:issue:`1342`)
 - Replace ``os.path`` with ``pathlib.Path``. (:issue:`1343`)
-
-Documentation:
 
 Internal changes:
 
