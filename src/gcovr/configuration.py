@@ -28,7 +28,7 @@ from argparse import SUPPRESS, ArgumentParser, ArgumentTypeError, _ArgumentGroup
 from dataclasses import dataclass
 from inspect import isclass
 from locale import getpreferredencoding
-from typing import TYPE_CHECKING, Any, Callable, Iterable, TextIO
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterable, TextIO
 
 from . import formats
 from .exceptions import SanityCheckError
@@ -350,20 +350,24 @@ def merge_options_and_set_defaults(
     return Options(**target)
 
 
-class UseSortUncoveredNumberAction(GcovrDeprecatedConfigOptionAction):
+class DeprecatedSortUncoveredAction(GcovrDeprecatedConfigOptionAction):
     """Argparse action to map old option --sort-uncovered to new option --sort=uncovered-number."""
 
-    option = "--sort"
-    config = "sort"
+    options: ClassVar = ["--sort"]
     value = "uncovered-number"
+    config_mapping: ClassVar = {"yes": value, "no": "filename"}
+    config_keys: ClassVar = ["sort"]
+    destinations: ClassVar = ["sort_key"]
 
 
-class UseSortUncoveredPercentAction(GcovrDeprecatedConfigOptionAction):
+class DeprecatedSortPercentAction(GcovrDeprecatedConfigOptionAction):
     """Argparse action to map old option --sort-percentage to new option --sort=uncovered-percent."""
 
-    option = "--sort"
-    config = "sort"
+    options: ClassVar = ["--sort"]
     value = "uncovered-percent"
+    config_mapping: ClassVar = {"yes": value, "no": "filename"}
+    config_keys: ClassVar = ["sort"]
+    destinations: ClassVar = ["sort_key"]
 
 
 GCOVR_CONFIG_OPTION_GROUPS = [
@@ -660,20 +664,20 @@ GCOVR_CONFIG_OPTIONS = [
         default="filename",
     ),
     GcovrConfigOption(
-        "sort_key",
+        "not_used",
         ["-u", "--sort-uncovered"],
         group="output_options",
-        help="Deprecated, please use '--sort uncovered-number' instead.",
+        help="Deprecated, please use '--sort=uncovered-number' instead.",
         nargs=0,
-        action=UseSortUncoveredNumberAction,
+        action=DeprecatedSortUncoveredAction,
     ),
     GcovrConfigOption(
-        "sort_key",
+        "not_used",
         ["-p", "--sort-percentage"],
         group="output_options",
-        help="Deprecated, please use '--sort uncovered-percent' instead.",
+        help="Deprecated, please use '--sort=uncovered-percent' instead.",
         nargs=0,
-        action=UseSortUncoveredPercentAction,
+        action=DeprecatedSortPercentAction,
     ),
     GcovrConfigOption(
         "sort_reverse",

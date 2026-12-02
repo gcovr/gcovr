@@ -39,9 +39,7 @@ def test_config_error(gcovr_exec: "GcovrExecFixture") -> None:
         )
 
 
-def test_config_deprecated(
-    gcovr_exec: "GcovrExecFixture", caplog: "pytest.LogCaptureFixture"
-) -> None:
+def test_config_deprecated(gcovr_exec: "GcovrExecFixture") -> None:
     """Test config with deprecated key."""
     gcovr_exec.cxx_link(
         "testcase",
@@ -53,12 +51,23 @@ def test_config_deprecated(
         "--config=config/gcovr.deprecated.config",
     )
 
-    messages = caplog.record_tuples
-    assert len(messages) == 1
-    assert messages[0][1] == logging.WARNING
-    assert (
-        messages[0][2]
-        == "Deprecated config key sort-percentage used, please use 'sort=uncovered-percent' instead."
+    gcovr_exec.check_log(
+        (
+            logging.WARNING,
+            "Deprecated config key 'sort-percentage = yes' used, please use 'sort = uncovered-percent' instead.",
+        ),
+        (
+            logging.WARNING,
+            "Deprecated config key 'sort-percentage = no' used, please use 'sort = filename' instead.",
+        ),
+        (
+            logging.WARNING,
+            "Deprecated config key 'sort-uncovered = yes' used, please use 'sort = uncovered-number' instead.",
+        ),
+        (
+            logging.WARNING,
+            "Deprecated config key 'sort-uncovered = no' used, please use 'sort = filename' instead.",
+        ),
     )
 
 

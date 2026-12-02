@@ -18,6 +18,7 @@
 """GCOVR LCOV report interface."""
 
 from pathlib import Path
+from typing import ClassVar
 
 from ...data_model.container import CoverageContainer
 from ...formats.base import BaseHandler
@@ -31,12 +32,14 @@ OPTION_GROUP_NAME = "LCOV info options"
 OPTION_GROUP = OPTION_GROUP_NAME.casefold().replace(" ", "_")
 
 
-class UseLcovFormatVersion(GcovrDeprecatedConfigOptionAction):
+class DeprecatedLcovFormat1xAction(GcovrDeprecatedConfigOptionAction):
     """Argparse action to map old option --lcov-format-v1 to new option --lcov-format-version=1.x."""
 
-    option = "--lcov-format-version"
-    config = "lcov_format_version"
+    options: ClassVar = ["--lcov-format-version"]
     value = "1.x"
+    config_mapping: ClassVar = None
+    config_keys: ClassVar = ["lcov-format-version"]
+    destinations: ClassVar = ["lcov_format_version"]
 
 
 class LcovHandler(BaseHandler):
@@ -81,12 +84,13 @@ class LcovHandler(BaseHandler):
                 default="2.0",
             ),
             GcovrConfigOption(
-                "lcov_format_version",
+                "not_used",
                 ["--lcov-format-1.x"],
+                config=False,  # The old key wasn't working because of the dot in the option name.
                 group=OPTION_GROUP,
                 help="Deprecated, please use --lcov-format-version=1.x instead.",
                 nargs=0,
-                action=UseLcovFormatVersion,
+                action=DeprecatedLcovFormat1xAction,
             ),
             GcovrConfigOption(
                 "lcov_comment",

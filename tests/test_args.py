@@ -839,8 +839,9 @@ def test_sort_branch_and_not_uncovered_or_percent(
 @pytest.mark.parametrize(
     "option",
     [
-        ("--sort-uncovered", "--sort uncovered-number"),
-        ("--sort-percentage", "--sort uncovered-percent"),
+        ("--lcov-format-1.x", "--lcov-format-version=1.x"),
+        ("--sort-uncovered", "--sort=uncovered-number"),
+        ("--sort-percentage", "--sort=uncovered-percent"),
     ],
     ids=lambda option: option[0],
 )
@@ -851,7 +852,7 @@ def test_deprecated_option(
     gcovr_exec.check_log(
         (
             logging.WARNING,
-            f"Deprecated option {option[0]} used, please use {option[1]!r} instead.",
+            f"Deprecated option {option[0]!r} used, please use {option[1]!r} instead.",
         )
     )
 
