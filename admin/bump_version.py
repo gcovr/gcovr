@@ -2,8 +2,8 @@
 
 #  ************************** Copyrights and license ***************************
 #
-# This file is part of gcovr 8.9, a parsing and reporting tool for gcov.
-# https://gcovr.com/en/8.9
+# This file is part of gcovr 8.9+main, a parsing and reporting tool for gcov.
+# https://gcovr.com/en/main
 #
 # _____________________________________________________________________________
 #
