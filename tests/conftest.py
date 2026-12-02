@@ -977,52 +977,58 @@ class GcovrExecFixture:
 
     def check_log(
         self,
-        *expected_records: tuple[int, str],
+        *expected_records: tuple[int, str | re.Pattern[str]],
         expected_only: bool = True,
         compare: Literal["startswith", "contains"] | None = None,
     ) -> None:
         """Ensure that the given log messages are found."""
         if compare == "startswith":
 
-            def compare_function(_got: str, _expected: str) -> tuple[bool, str]:
+            def compare_function(
+                _got: str, _expected: str | re.Pattern[str]
+            ) -> tuple[bool, str]:
+                if isinstance(_expected, re.Pattern):
+                    msg = "Expected value cannot be a regex pattern for 'startswith' comparison."
+                    raise TypeError(msg)
                 return (_got.startswith(_expected), f"Message starts with {_expected}")
 
         elif compare == "contains":
 
-            def compare_function(_got: str, _expected: str) -> tuple[bool, str]:
+            def compare_function(
+                _got: str, _expected: str | re.Pattern[str]
+            ) -> tuple[bool, str]:
+                if isinstance(_expected, re.Pattern):
+                    msg = "Expected value cannot be a regex pattern for 'startswith' comparison."
+                    raise TypeError(msg)
                 return (_expected in _got, f"Message contains {_expected}")
 
         else:
 
-            def compare_function(_got: str, _expected: str) -> tuple[bool, str]:
-                return (False, "Undefined compare function.")
+            def compare_function(
+                _got: str, _expected: str | re.Pattern[str]
+            ) -> tuple[bool, str]:
+                if isinstance(_expected, re.Pattern):
+                    return (_expected.search(_got) is not None, "Message matches regex")
+                return (_expected == _got, "Message equal.")
 
         if expected_only:
-            if compare:
-                assert len(expected_records) == len(self.__record_tuples)
-                for index, expected_record, record in zip(
-                    range(len(expected_records)),
-                    expected_records,
-                    self.__record_tuples,
-                    strict=True,
-                ):
-                    assert expected_record[0] == record[1], (
-                        f"Record type for index {index}"
-                    )
-                    result, msg = compare_function(record[2], expected_record[1])
-                    assert result, msg
-            else:
-                assert expected_records == tuple(r[1:] for r in self.__record_tuples)
+            assert len(expected_records) == len(self.__record_tuples)
+            for index, expected_record, record in zip(
+                range(len(expected_records)),
+                expected_records,
+                self.__record_tuples,
+                strict=True,
+            ):
+                assert expected_record[0] == record[1], f"Record type for index {index}"
+                result, msg = compare_function(record[2], expected_record[1])
+                assert result, msg
         else:
             for expected_record in expected_records:
-                if compare:
-                    assert any(
-                        expected_record[0] == r[1]
-                        and compare_function(r[2], expected_record[1])[0]
-                        for r in self.__record_tuples
-                    )
-                else:
-                    assert any(expected_record == r[1:] for r in self.__record_tuples)
+                assert any(
+                    expected_record[0] == r[1]
+                    and compare_function(r[2], expected_record[1])[0]
+                    for r in self.__record_tuples
+                )
 
     # Compare methods for our own formats
     def compare_csv(self) -> None:

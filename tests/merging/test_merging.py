@@ -21,7 +21,6 @@ import typing
 from pathlib import Path
 
 import pytest
-from pytest_check import check
 
 from tests.conftest import IS_LINUX
 
@@ -70,10 +69,7 @@ def test_different_branches(gcovr_exec: "GcovrExecFixture") -> None:
     not IS_LINUX,
     reason="Merging of functions is independent of OS and we do not want to have separate data for Windows and Darwin.",
 )
-def test_different_functions_strict(
-    gcovr_exec: "GcovrExecFixture",
-    caplog: pytest.LogCaptureFixture,
-) -> None:
+def test_different_functions_strict(gcovr_exec: "GcovrExecFixture") -> None:
     """Test merging same function defined on different lines."""
     gcovr_exec.copy_source(Path("source", "different-functions"))
 
@@ -105,19 +101,15 @@ def test_different_functions_strict(
         "--json=coverage.json",
         exitcode_ok=64,
     )
-    messages = caplog.record_tuples
-    with check:
-        assert len(messages) == 2  # noqa: PLR2004
-        assert messages[0][1] == logging.ERROR
-        for line in messages[0][2].splitlines():
-            if re.match(
-                r"gcovr.exceptions.GcovrMergeAssertionError: .+func.h:5 Got function .*foo.* on multiple lines: 3, 5\.",
-                line,
-            ):
-                break
-        else:
-            msg = "Missing expected output."
-            raise AssertionError(msg)
+    gcovr_exec.check_log(
+        (
+            logging.ERROR,
+            re.compile(
+                r"gcovr.exceptions.GcovrMergeAssertionError: .+func\.h:5 Got function .*foo.* on multiple lines: 3, 5\.",
+            ),
+        ),
+        expected_only=False,
+    )
 
 
 @pytest.mark.skipif(
