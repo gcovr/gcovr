@@ -12,6 +12,8 @@ Breaking changes:
 
 New features and notable changes:
 
+- Print an info message if an option is not used. (:issue:`1346`)
+
 Bug fixes and small improvements:
 
 Documentation:
