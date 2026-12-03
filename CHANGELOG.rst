@@ -14,6 +14,9 @@ New features and notable changes:
 
 Bug fixes and small improvements:
 
+- Do not truncate or delete an existing output file, such as ``/dev/null`` or ``/dev/stdout``,
+  when checking that it can be written. (:issue:`1345`)
+
 Documentation:
 
 Internal changes:
