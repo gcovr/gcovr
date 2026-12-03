@@ -15,7 +15,7 @@
 #
 # ****************************************************************************
 
-"""GCOVR JSON report input."""
+"""GCOVR JSON report."""
 
 import gzip
 import json

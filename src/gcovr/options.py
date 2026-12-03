@@ -232,6 +232,10 @@ class Options:
         """Get option by name."""
         return self.__dict__.get(name)
 
+    def names(self) -> set[str]:
+        """Get option by name."""
+        return set(self.__dict__.keys())
+
 
 class GcovrConfigOptionAction(argparse.Action):  # pylint: disable=abstract-method
     """Abstract class for our own actions."""
@@ -379,6 +383,7 @@ class GcovrConfigOption:
         positional: bool = False,
         required: bool = False,
         type: Callable[[str], Any] | type[FilterOption] | None = None,
+        always_used: bool = False,
     ) -> None:
         """Initialize a GcovrConfigOption instance."""
         if flags is None:
@@ -458,6 +463,7 @@ class GcovrConfigOption:
         self.positional = positional
         self.required = required
         self.type = type
+        self.always_used = always_used
 
         # format the help
         self.help = help.format(**self.__dict__)

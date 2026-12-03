@@ -50,6 +50,8 @@ class TxtHandler(BaseHandler):
             "show_calls",
             "show_decision",  # Only for summary report
             "json_compare",  # Only for validation of options
+            # Global options used for merging.
+            "merge_lines",
             # Local options
             GcovrConfigOption(
                 "txt_metrics",

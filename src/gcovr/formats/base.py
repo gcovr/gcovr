@@ -39,7 +39,14 @@ class BaseHandler:
 
     def __init__(self, options: Options) -> None:
         """Initialize base class for report definition."""
-        global_options = [
+        option_dict = {}
+        for name in self.get_option_names():
+            option_dict[name] = options.get(name)
+        self.options = Options(**option_dict)
+
+    def get_option_names(self) -> list[str]:
+        """Get the used options."""
+        return [
             "output",
             "timestamp",
             "root",
@@ -55,13 +62,11 @@ class BaseHandler:
             "exclude_filter",
             "trace_include_filter",
             "trace_exclude_filter",
+            *[
+                o if isinstance(o, str) else o.name
+                for o in self.__class__.get_options()
+            ],
         ]
-        option_dict = {}
-        for name in global_options + [
-            o if isinstance(o, str) else o.name for o in self.__class__.get_options()
-        ]:
-            option_dict[name] = options.get(name)
-        self.options = Options(**option_dict)
 
     def validate_options(self) -> None:
         """Validate options."""

@@ -50,6 +50,9 @@ class SonarQubeHandler(BaseHandler):
             "json_compare",
             # Global options needed for report
             "show_decision",
+            # Global options used for merging.
+            "merge_lines",
+            # Local options
             GcovrConfigOption(
                 "sonarqube",
                 ["--sonarqube"],

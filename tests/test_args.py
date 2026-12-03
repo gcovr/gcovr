@@ -655,7 +655,7 @@ def test_import_valid_cobertura_file(tmp_path: Path) -> None:
     )
     opts.include_filter = tuple(opts.include_filter)
     opts.root_dir = Path(tmp_path)
-    covdata = read_reports(opts)
+    covdata, _ = read_reports(opts)
     assert covdata is not None
     testfile = Path(tmp_path, testfile)
     assert testfile in covdata

@@ -72,6 +72,8 @@ class HtmlHandler(BaseHandler):
             "high_threshold_line",
             # Needed for highlighting of GCOVR markers
             "exclude_pattern_prefix",
+            # Global options used for merging.
+            "merge_lines",
             # Local options
             GcovrConfigOption(
                 "html",

@@ -50,6 +50,9 @@ class JaCoCoHandler(BaseHandler):
         return [
             # JSON option use for validation
             "json_compare",
+            # Global options used for merging.
+            "merge_lines",
+            # Local options
             GcovrConfigOption(
                 "jacoco",
                 ["--jacoco"],
