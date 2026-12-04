@@ -116,18 +116,25 @@ def validate_options(options: Options) -> None:
                 )
 
 
-def read_reports(options: Options) -> CoverageContainer:
+def read_reports(options: Options) -> tuple[CoverageContainer, set[str]]:
     """Read the reports from the given locations."""
+    used_options = set[str](["include_search_filter"])
+
+    def __read_report(cls: type[BaseHandler]) -> CoverageContainer:
+        handler = cls(options)
+        used_options.update(handler.get_option_names())
+        return handler.read_report()
+
     if options.json_tracefile or options.cobertura_tracefile:
-        covdata = JsonHandler(options).read_report()
+        covdata = __read_report(JsonHandler)
         covdata.merge(
-            CoberturaHandler(options).read_report(),
+            __read_report(CoberturaHandler),
             get_merge_mode_from_options(options),
         )
     elif options.llvm_profdata_cmd:
-        covdata = LlvmHandler(options).read_report()
+        covdata = __read_report(LlvmHandler)
     else:
-        covdata = GcovHandler(options).read_report()
+        covdata = __read_report(GcovHandler)
 
     # Check if the diff information is available for all files, or for none of the files.
     # Otherwise, the report generation is not possible.
@@ -179,15 +186,16 @@ def read_reports(options: Options) -> CoverageContainer:
     if options.merge_lines:
         covdata.merge_lines(options)
 
-    return covdata
+    return (covdata, used_options)
 
 
-def write_reports(covdata: CoverageContainer, options: Options) -> None:
+def write_reports(covdata: CoverageContainer, options: Options) -> set[str]:
     """Write the reports to the given locations."""
     generators: list[
         tuple[
             list[OutputOrDefault | None],
-            Callable[[CoverageContainer, Path], None],
+            BaseHandler,
+            str,
             Callable[[], None],
         ]
     ] = []
@@ -196,7 +204,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.clover],
-                CloverHandler(options).write_report,
+                CloverHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "Clover output skipped - "
                     "consider providing an output file with `--clover=OUTPUT`."
@@ -208,7 +217,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.cobertura],
-                CoberturaHandler(options).write_report,
+                CoberturaHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "Cobertura output skipped - "
                     "consider providing an output file with `--cobertura=OUTPUT`."
@@ -220,7 +230,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.coveralls],
-                CoverallsHandler(options).write_report,
+                CoverallsHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "Coveralls output skipped - "
                     "consider providing an output file with `--coveralls=OUTPUT`."
@@ -232,7 +243,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.csv],
-                CsvHandler(options).write_report,
+                CsvHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "CSV output skipped - "
                     "consider providing an output file with `--csv=OUTPUT`."
@@ -244,7 +256,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.html, options.html_details, options.html_nested],
-                HtmlHandler(options).write_report,
+                HtmlHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "HTML output skipped - "
                     "consider providing an output file with `--html=OUTPUT`."
@@ -256,7 +269,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.jacoco],
-                JaCoCoHandler(options).write_report,
+                JaCoCoHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "JaCoCo output skipped - "
                     "consider providing an output file with `--jacoco=OUTPUT`."
@@ -268,7 +282,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.json],
-                JsonHandler(options).write_report,
+                JsonHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "JSON output skipped - "
                     "consider providing an output file with `--json=OUTPUT`."
@@ -280,7 +295,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.json_summary],
-                JsonHandler(options).write_summary_report,
+                JsonHandler(options),
+                "write_summary_report",
                 lambda: LOGGER.warning(
                     "JSON summary output skipped - "
                     "consider providing an output file with `--json-summary=OUTPUT`."
@@ -292,7 +308,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.lcov],
-                LcovHandler(options).write_report,
+                LcovHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "LCOV output skipped - "
                     "consider providing an output file with `--lcov=OUTPUT`."
@@ -304,7 +321,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.markdown],
-                MarkdownHandler(options).write_report,
+                MarkdownHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "Markdown output skipped - "
                     "consider providing an output file with `--markdown=OUTPUT`."
@@ -316,7 +334,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.markdown_summary],
-                MarkdownHandler(options).write_summary_report,
+                MarkdownHandler(options),
+                "write_summary_report",
                 lambda: LOGGER.warning(
                     "Markdown summary output skipped - "
                     "consider providing an output file with `--markdown-summary=OUTPUT`."
@@ -328,7 +347,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.sonarqube],
-                SonarQubeHandler(options).write_report,
+                SonarQubeHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "SonarQube output skipped - "
                     "consider providing an output file with `--sonarqube=OUTPUT`."
@@ -340,7 +360,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         generators.append(
             (
                 [options.txt],
-                TxtHandler(options).write_report,
+                TxtHandler(options),
+                "write_report",
                 lambda: LOGGER.warning(
                     "Text output skipped - "
                     "consider providing an output file with `--txt=OUTPUT`."
@@ -357,7 +378,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         else cast("OutputOrDefault", options.output)
     )
 
-    for output_choices, format_writer, on_no_output in generators:
+    used_options = set[str]()
+    for output_choices, handler, function, on_no_output in generators:
         output = OutputOrDefault.choose(output_choices, default=default_output)
         if output is not None and output is default_output:
             default_output_used = True
@@ -368,7 +390,8 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
                 # Clear the properties before calling each writer
                 for data in covdata.traverse():
                     data.properties.clear()
-                format_writer(covdata, output.abspath)
+                getattr(handler, function)(covdata, output.abspath)
+                used_options.update(handler.get_option_names())
             except RuntimeError as e:
                 writer_errors.append(str(e))
             reports_were_written = True
@@ -379,7 +402,9 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         output_path = Path("-") if default_output is None else default_output.abspath
         default_output = None
         try:
-            TxtHandler(options).write_report(covdata, output_path)
+            handler = TxtHandler(options)
+            handler.write_report(covdata, output_path)
+            used_options.update(handler.get_option_names())
         except RuntimeError as e:
             writer_errors.append(str(e))
 
@@ -394,7 +419,9 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
 
     if options.txt_summary:
         try:
-            TxtHandler(options).write_summary_report(covdata, Path("-"))
+            handler = TxtHandler(options)
+            handler.write_summary_report(covdata, Path("-"))
+            used_options.update(handler.get_option_names())
         except RuntimeError as e:
             writer_errors.append(str(e))
 
@@ -402,3 +429,5 @@ def write_reports(covdata: CoverageContainer, options: Options) -> None:
         errors_as_string = "\n".join(writer_errors)
         msg = f"Not all output files were written successfully:\n{errors_as_string}"
         raise RuntimeError(msg)
+
+    return used_options

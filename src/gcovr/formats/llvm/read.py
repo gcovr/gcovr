@@ -16,7 +16,9 @@
 # ****************************************************************************
 
 """
-Handle parsing of the LLVM ``.json`` file format.
+GCOVR LLVM report.
+
+Parser for the LLVM ``.json`` file format.
 
 The behavior of this parser was informed by the following sources:
 

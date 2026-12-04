@@ -29,7 +29,7 @@ from ...utils import open_text_for_writing
 def write_report(
     covdata: CoverageContainer, output_file: Path, options: Options
 ) -> None:
-    """GCOVR CSV report."""
+    """Write a CSV report."""
     # Open output without translation of line endings.
     # The CSV writer uses as default line endings "\r\n" (according to
     # https://datatracker.ietf.org/doc/html/rfc4180)

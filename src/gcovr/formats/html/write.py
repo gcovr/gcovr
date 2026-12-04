@@ -167,7 +167,7 @@ class PygmentsHighlighting(NullHighlighting):
     """Class for syntax highlighting in report."""
 
     class DefaultStyle(Style):
-        """GCOVR default style."""
+        """The default style."""
 
         styles = dict(  # noqa: RUF012
             [

@@ -56,6 +56,8 @@ class MarkdownHandler(BaseHandler):
             "high_threshold_branch",
             "medium_threshold_line",
             "high_threshold_line",
+            # Global options used for merging.
+            "merge_lines",
             # Local options
             GcovrConfigOption(
                 "markdown",

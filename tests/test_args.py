@@ -662,7 +662,7 @@ def test_import_valid_cobertura_file(tmp_path: Path) -> None:
     )
     opts.include_filter = tuple(opts.include_filter)
     opts.root_dir = Path(tmp_path)
-    covdata = read_reports(opts)
+    covdata, _ = read_reports(opts)
     assert covdata is not None
     testfile = Path(tmp_path, testfile)
     assert testfile in covdata
@@ -846,8 +846,9 @@ def test_sort_branch_and_not_uncovered_or_percent(
 @pytest.mark.parametrize(
     "option",
     [
-        ("--sort-uncovered", "--sort uncovered-number"),
-        ("--sort-percentage", "--sort uncovered-percent"),
+        ("--lcov-format-1.x", "--lcov-format-version=1.x"),
+        ("--sort-uncovered", "--sort=uncovered-number"),
+        ("--sort-percentage", "--sort=uncovered-percent"),
     ],
     ids=lambda option: option[0],
 )
@@ -858,7 +859,7 @@ def test_deprecated_option(
     gcovr_exec.check_log(
         (
             logging.WARNING,
-            f"Deprecated option {option[0]} used, please use {option[1]!r} instead.",
+            f"Deprecated option {option[0]!r} used, please use {option[1]!r} instead.",
         )
     )
 

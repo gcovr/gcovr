@@ -40,7 +40,7 @@ SEPARATOR = "   "
 def write_report(
     covdata: CoverageContainer, output_file: Path, options: Options
 ) -> None:
-    """GCOVR classic text report."""
+    """Write classic text report."""
     all_metrics: list[Literal["line", "branch", "condition", "decision"]] = (
         options.txt_metrics or ["line"]
     )
