@@ -469,6 +469,13 @@ def test_html_tab_size_zero(gcovr_exec: "GcovrExecFixture") -> None:
     )
 
 
+@pytest.mark.skipif(platform.system() == "Windows", reason="Needs /dev/null")
+def test_output_to_dev_null(gcovr_exec: "GcovrExecFixture") -> None:
+    """Writing a report to /dev/null must work and keep the device."""
+    gcovr_exec.gcovr("--txt", "/dev/null", "--root", ".")
+    assert Path("/dev/null").is_char_device()
+
+
 def test_multiple_output_formats_to_stdout(gcovr_exec: "GcovrExecFixture") -> None:
     """Test to check if a output file is missing."""
     gcovr_exec.gcovr(

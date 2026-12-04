@@ -173,7 +173,8 @@ class OutputOrDefault:
                 except OSError as e:
                     msg = f"Could not create output file {path_value}: {e.strerror}"
                     raise ArgumentTypeError(msg) from None
-                path_value.unlink()
+                if path_value.is_file():
+                    path_value.unlink()
 
         return path_value
 

@@ -14,6 +14,9 @@ New features and notable changes:
 
 Bug fixes and small improvements:
 
+- Do not delete an output path that is not a regular file, such as ``/dev/null``,
+  when checking that it can be written. (:issue:`1345`)
+
 Documentation:
 
 Internal changes:
