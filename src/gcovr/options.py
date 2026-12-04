@@ -232,10 +232,6 @@ class Options:
         """Get option by name."""
         return self.__dict__.get(name)
 
-    def names(self) -> set[str]:
-        """Get option by name."""
-        return set(self.__dict__.keys())
-
 
 class GcovrConfigOptionAction(argparse.Action):  # pylint: disable=abstract-method
     """Abstract class for our own actions."""

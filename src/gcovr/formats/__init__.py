@@ -119,27 +119,22 @@ def validate_options(options: Options) -> None:
 def read_reports(options: Options) -> tuple[CoverageContainer, set[str]]:
     """Read the reports from the given locations."""
     used_options = set[str](["include_search_filter"])
-    covdata_list = list[CoverageContainer]()
 
-    def __read_report(cls: type[BaseHandler]) -> None:
+    def __read_report(cls: type[BaseHandler]) -> CoverageContainer:
         handler = cls(options)
-        covdata_list.append(handler.read_report())
         used_options.update(handler.get_option_names())
+        return handler.read_report()
 
     if options.json_tracefile or options.cobertura_tracefile:
-        if options.json_tracefile:
-            __read_report(JsonHandler)
-        if options.cobertura_tracefile:
-            __read_report(CoberturaHandler)
+        covdata = __read_report(JsonHandler)
+        covdata.merge(
+            __read_report(CoberturaHandler),
+            get_merge_mode_from_options(options),
+        )
     elif options.llvm_profdata_cmd:
-        __read_report(LlvmHandler)
+        covdata = __read_report(LlvmHandler)
     else:
-        __read_report(GcovHandler)
-
-    covdata = covdata_list[0]
-    if len(covdata_list) > 1:
-        for item in covdata_list[1:]:
-            covdata.merge(item, get_merge_mode_from_options(options))
+        covdata = __read_report(GcovHandler)
 
     # Check if the diff information is available for all files, or for none of the files.
     # Otherwise, the report generation is not possible.
