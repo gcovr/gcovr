@@ -167,19 +167,14 @@ class OutputOrDefault:
                     except OSError as e:
                         msg = f"Could not create output directory {path_value}: {e.strerror}"
                         raise ArgumentTypeError(msg) from None
-            elif path_value.exists():
-                # Never truncate or delete what is already there: an older
-                # report, or a device such as /dev/null or /dev/stdout.
-                if not os.access(path_value, os.W_OK):
-                    msg = f"Could not write output file {path_value}: Permission denied"
-                    raise ArgumentTypeError(msg)
             else:
                 try:
                     path_value.write_bytes(b"")
                 except OSError as e:
                     msg = f"Could not create output file {path_value}: {e.strerror}"
                     raise ArgumentTypeError(msg) from None
-                path_value.unlink()
+                if path_value.is_file():
+                    path_value.unlink()
 
         return path_value
 
