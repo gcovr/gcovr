@@ -255,32 +255,42 @@ class GcovrDeprecatedConfigOptionAction(GcovrConfigOptionAction):
         self,
         _parser: ArgumentParser,
         namespace: Namespace,
-        _values: Any,
+        values: Any,
         option_string: str | None = None,
     ) -> None:
         """Store the values."""
         LOGGER.warning(
-            "Deprecated option %s used, please use '%s %s' instead.",
-            option_string,
-            self.option,
-            self.value,
+            "Deprecated option '%s' used, please use '%s' instead.",
+            f"{option_string}{('=' + values) if values else ''}",
+            "' and '".join(
+                f"{option}{('=' + self.value) if self.value is not None else ''}"
+                for option in self.options
+            ),
         )
-        setattr(namespace, self.dest, self.value)
+        for dest in self.destinations:
+            setattr(namespace, dest, self.value)
 
     def store_config_key(
         self, namespace: dict[str, Any], values: Any, config: str | None
     ) -> None:
         """Store the configuration key with a deprecation warning."""
         if config is not None:
-            values = self.value
+            if values not in self.config_mapping:
+                msg = f"Unknown configuration value {config}={values}."
+                raise ArgumentTypeError(msg)
+            new_value = self.config_mapping[values]
             LOGGER.warning(
-                "Deprecated config key %s used, please use '%s=%s' instead.",
+                "Deprecated config key '%s = %s' used, please use '%s' instead.",
                 config,
-                self.config,
                 values,
+                "' and '".join(
+                    f"{config_key} = {new_value}" for config_key in self.config_keys
+                ),
             )
+            values = new_value
 
-        namespace[self.dest] = values
+        for dest in self.destinations:
+            namespace[dest] = values
 
 
 class GcovrConfigOption:
@@ -370,6 +380,7 @@ class GcovrConfigOption:
         positional: bool = False,
         required: bool = False,
         type: Callable[[str], Any] | type[FilterOption] | None = None,
+        always_used: bool = False,
     ) -> None:
         """Initialize a GcovrConfigOption instance."""
         if flags is None:
@@ -449,6 +460,7 @@ class GcovrConfigOption:
         self.positional = positional
         self.required = required
         self.type = type
+        self.always_used = always_used
 
         # format the help
         self.help = help.format(**self.__dict__)

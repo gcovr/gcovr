@@ -28,7 +28,7 @@ from argparse import SUPPRESS, ArgumentParser, ArgumentTypeError, _ArgumentGroup
 from dataclasses import dataclass
 from inspect import isclass
 from locale import getpreferredencoding
-from typing import TYPE_CHECKING, Any, Callable, Iterable, TextIO
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterable, TextIO
 
 from . import formats
 from .exceptions import SanityCheckError
@@ -159,6 +159,19 @@ def argument_parser_setup(
         else:
             msg = "Unexpected option."
             raise SanityCheckError(msg)
+
+
+def info_about_unused_options(options: Options, used_options: set[str]) -> None:
+    """Print a warning about unused options."""
+    for opt in sorted(GCOVR_CONFIG_OPTIONS, key=lambda x: x.name):
+        value = getattr(options, opt.name)
+        if (
+            not opt.always_used
+            and opt.flags
+            and opt.name not in used_options
+            and opt.default != value
+        ):
+            LOGGER.info("Option %s is maybe used.", ", ".join(opt.flags))
 
 
 def parse_config_into_dict(
@@ -350,20 +363,24 @@ def merge_options_and_set_defaults(
     return Options(**target)
 
 
-class UseSortUncoveredNumberAction(GcovrDeprecatedConfigOptionAction):
+class DeprecatedSortUncoveredAction(GcovrDeprecatedConfigOptionAction):
     """Argparse action to map old option --sort-uncovered to new option --sort=uncovered-number."""
 
-    option = "--sort"
-    config = "sort"
+    options: ClassVar = ["--sort"]
     value = "uncovered-number"
+    config_mapping: ClassVar = {"yes": value, "no": "filename"}
+    config_keys: ClassVar = ["sort"]
+    destinations: ClassVar = ["sort_key"]
 
 
-class UseSortUncoveredPercentAction(GcovrDeprecatedConfigOptionAction):
+class DeprecatedSortPercentAction(GcovrDeprecatedConfigOptionAction):
     """Argparse action to map old option --sort-percentage to new option --sort=uncovered-percent."""
 
-    option = "--sort"
-    config = "sort"
+    options: ClassVar = ["--sort"]
     value = "uncovered-percent"
+    config_mapping: ClassVar = {"yes": value, "no": "filename"}
+    config_keys: ClassVar = ["sort"]
+    destinations: ClassVar = ["sort_key"]
 
 
 GCOVR_CONFIG_OPTION_GROUPS = [
@@ -406,6 +423,7 @@ GCOVR_CONFIG_OPTIONS = [
         ["-v", "--verbose"],
         help="Print progress messages. Please include this output in bug reports.",
         action="store_true",
+        always_used=True,
     ),
     GcovrConfigOption(
         "no_color",
@@ -416,6 +434,7 @@ GCOVR_CONFIG_OPTIONS = [
             " Ignored if --force-color is used."
         ),
         action="store_true",
+        always_used=True,
     ),
     GcovrConfigOption(
         "force_color",
@@ -426,6 +445,7 @@ GCOVR_CONFIG_OPTIONS = [
             " Has precedence over --no-color."
         ),
         action="store_true",
+        always_used=True,
     ),
     GcovrConfigOption(
         "root",
@@ -448,6 +468,7 @@ GCOVR_CONFIG_OPTIONS = [
             "gcovr.toml or pyproject.toml (section tool.gcovr) in the --root directory."
         ),
         type=relative_path,
+        always_used=True,
     ),
     GcovrConfigOption(
         "respect_exclusion_markers",
@@ -474,6 +495,7 @@ GCOVR_CONFIG_OPTIONS = [
             "only high and low coverage. Default is {default!s}."
         ),
         default=75.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "high_threshold",
@@ -489,6 +511,7 @@ GCOVR_CONFIG_OPTIONS = [
             "only high and low coverage. Default is {default!s}."
         ),
         default=90.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "medium_threshold_branch",
@@ -556,6 +579,7 @@ GCOVR_CONFIG_OPTIONS = [
             "'--fail-under-condition-or-decision' and '--fail-under-function'."
         ),
         default=0.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "fail_under_branch",
@@ -569,6 +593,7 @@ GCOVR_CONFIG_OPTIONS = [
             "'--fail-under-condition-or-decision' and '--fail-under-function'."
         ),
         default=0.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "fail_under_condition_or_decision",
@@ -586,6 +611,7 @@ GCOVR_CONFIG_OPTIONS = [
             "'--fail-under-branch' and '--fail-under-function'."
         ),
         default=0.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "fail_under_function",
@@ -599,6 +625,7 @@ GCOVR_CONFIG_OPTIONS = [
             "'--fail-under-branch' and '--fail-under-condition-or-decision'."
         ),
         default=0.0,
+        always_used=True,
     ),
     GcovrConfigOption(
         "source_encoding",
@@ -660,20 +687,20 @@ GCOVR_CONFIG_OPTIONS = [
         default="filename",
     ),
     GcovrConfigOption(
-        "sort_key",
+        "not_used",
         ["-u", "--sort-uncovered"],
         group="output_options",
-        help="Deprecated, please use '--sort uncovered-number' instead.",
+        help="Deprecated, please use '--sort=uncovered-number' instead.",
         nargs=0,
-        action=UseSortUncoveredNumberAction,
+        action=DeprecatedSortUncoveredAction,
     ),
     GcovrConfigOption(
-        "sort_key",
+        "not_used",
         ["-p", "--sort-percentage"],
         group="output_options",
-        help="Deprecated, please use '--sort uncovered-percent' instead.",
+        help="Deprecated, please use '--sort=uncovered-percent' instead.",
         nargs=0,
-        action=UseSortUncoveredPercentAction,
+        action=DeprecatedSortPercentAction,
     ),
     GcovrConfigOption(
         "sort_reverse",
@@ -713,6 +740,7 @@ GCOVR_CONFIG_OPTIONS = [
         action="append",
         type=FilterOption,
         default=[],
+        always_used=True,
     ),
     GcovrConfigOption(
         "include_filter",

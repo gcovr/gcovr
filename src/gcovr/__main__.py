@@ -30,6 +30,7 @@ from . import formats as gcovr_formats
 from .configuration import (
     argument_parser_setup,
     config_entries_from_dict,
+    info_about_unused_options,
     merge_options_and_set_defaults,
     parse_config_file,
     parse_config_into_dict,
@@ -257,6 +258,8 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
     # We need to reset the stored information her for our test framework
     GcovProgram.reset()
 
+    inherited_option_names = set[str]()
+
     for postfix in ["", "line", "branch"]:
         key_medium = "medium_threshold"
         key_high = "high_threshold"
@@ -273,6 +276,7 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
         # Inherit the defaults from the global coverage values if not set
         if postfix:
             if getattr(options, key_medium) is None:
+                inherited_option_names.add(key_medium)
                 setattr(
                     options,
                     key_medium,
@@ -281,6 +285,7 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
                 # To get the correct option in the error message below.
                 option_medium = "--medium-threshold"
             if getattr(options, key_high) is None:
+                inherited_option_names.add(key_high)
                 setattr(
                     options,
                     key_high,
@@ -433,7 +438,7 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
 
     LOGGER.info("Reading coverage data...")
     try:
-        covdata = gcovr_formats.read_reports(options)
+        covdata, used_options = gcovr_formats.read_reports(options)
     except Workers.WorkerThreadError as exc:
         LOGGER.error("Error occurred while reading reports: %s", exc)
         return EXIT_READ_ERROR
@@ -445,12 +450,16 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
 
     LOGGER.info("Writing coverage report...")
     try:
-        gcovr_formats.write_reports(covdata, options)
+        used_options.update(gcovr_formats.write_reports(covdata, options))
     except Exception:  # pylint: disable=broad-exception-caught  # noqa: BLE001
         LOGGER.error(
             "Error occurred while printing reports:\n%s", traceback.format_exc()
         )
         return EXIT_WRITE_ERROR
+
+    for name in inherited_option_names:
+        setattr(options, name, None)
+    info_about_unused_options(options, used_options)
 
     return get_exit_code(
         covdata,

@@ -15,7 +15,7 @@
 #
 # ****************************************************************************
 
-"""GCOVR Coveralls report."""
+"""GCOVR Cobertura report."""
 
 from dataclasses import dataclass
 from pathlib import Path

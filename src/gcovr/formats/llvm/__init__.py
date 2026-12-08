@@ -15,7 +15,7 @@
 #
 # ****************************************************************************
 
-"""GCOVR LLVM coverage report input handler."""
+"""GCOVR LLVM report interface."""
 
 import os
 
@@ -66,7 +66,9 @@ class LlvmHandler(BaseHandler):
             "exclude_branches_by_pattern",
             "exclude_pattern_prefix",
             "warn_excluded_lines_with_hits",
+            # Global options used for merging.
             "merge_mode_functions",
+            "merge_lines",
             # Local options
             GcovrConfigOption(
                 "llvm_profdata_cmd",

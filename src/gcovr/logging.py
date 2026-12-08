@@ -140,7 +140,7 @@ def configure_logging() -> None:
 
 def update_logging(options: "Options") -> None:
     """Update the logger configuration depending on the options."""
-    LOGGER.setLevel(logging.DEBUG if options.verbose else logging.WARNING)
+    LOGGER.setLevel(logging.DEBUG if options.verbose else logging.INFO)
 
     # Update the formatter of the default logger depending on options
     DEFAULT_LOGGING_HANDLER.setFormatter(__colored_formatter(options))
