@@ -185,7 +185,7 @@ def _parse_rfc3339(value: str) -> datetime.datetime:
 
     try:
         naive_timestamp = datetime.datetime.strptime(  # noqa: DTZ007
-            date_value + " " + time_value,
+            f"{date_value} {time_value}",
             "%Y-%m-%d %H:%M:%S",
         )
     except ValueError:

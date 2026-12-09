@@ -399,7 +399,7 @@ class GcovrConfigOption:
 
         negate = list[str]()
         if flags and const_negate is not None:
-            negate = ["--no-" + f[2:] for f in flags if f.startswith("--")]
+            negate = [f"--no-{f[2:]}" for f in flags if f.startswith("--")]
             if not negate:
                 msg = "Cannot autogenerate negation"
                 raise AssertionError(msg)

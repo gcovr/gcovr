@@ -72,7 +72,7 @@ def _prepare_decision_string(code: str) -> str:
     code = _C_STYLE_COMMENT_PATTERN.sub(" ", code)
     code = _WHITESPACE_PATTERN.sub(" ", code)
 
-    return " " + code.lstrip().strip()
+    return f" {code.lstrip().strip()}"
 
 
 def _get_delta_braces(code: str) -> int:

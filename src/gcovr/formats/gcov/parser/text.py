@@ -67,7 +67,7 @@ def _line_pattern(pattern: str) -> Pattern[str]:
     pattern = pattern.replace(" ", r" +")
     pattern = pattern.replace("INT", r"[0-9]+")
     pattern = pattern.replace("VALUE", r"(?:NAN %|-?[0-9.]+[%kMGTPEZY]?)")
-    return re.compile("^" + pattern + "$")
+    return re.compile(rf"^{pattern}$")
 
 
 _RE_FUNCTION_LINE = _line_pattern(

@@ -333,7 +333,7 @@ class RootInfo:
 
     def set_directory(self, directory: Path) -> None:
         """Set the directory for the report."""
-        self.directory = directory.as_posix() + "/"
+        self.directory = f"{directory.as_posix()}/"
 
     def get_directory(self) -> str:
         """Get the directory for the report."""
@@ -575,7 +575,7 @@ def write_report(
                 ):
                     c.properties["tree_data"]["name"] = (
                         c.filename.as_posix().removeprefix(
-                            cdata.filename.as_posix() + "/"
+                            f"{cdata.filename.as_posix()}/"
                         )
                     )
                     children.append(c.properties["tree_data"])
@@ -680,7 +680,7 @@ def write_root_page(
     with open_text_for_writing(
         output_file, encoding=options.html_encoding, errors="xmlcharrefreplace"
     ) as fh:
-        fh.write(html_string + "\n")
+        fh.write(f"{html_string}\n")
 
 
 def write_directory_pages(
@@ -715,7 +715,7 @@ def write_directory_pages(
             with open_text_for_writing(
                 filename, encoding=options.html_encoding, errors="xmlcharrefreplace"
             ) as fh:
-                fh.write(html_string + "\n")
+                fh.write(f"{html_string}\n")
 
 
 def write_source_pages(
@@ -746,7 +746,7 @@ def write_source_pages(
             encoding=options.html_encoding,
             errors="xmlcharrefreplace",
         ) as fh:
-            fh.write(html_string + "\n")
+            fh.write(f"{html_string}\n")
 
     html_string = (
         theme_environment(options)
@@ -763,7 +763,7 @@ def write_source_pages(
             encoding=options.html_encoding,
             errors="xmlcharrefreplace",
         ) as fh:
-            fh.write(html_string + "\n")
+            fh.write(f"{html_string}\n")
 
     if error_no_files_not_found != 0:
         msg = f"{error_no_files_not_found} source file(s) not found."
@@ -819,7 +819,7 @@ def write_single_page(
         encoding=options.html_encoding,
         errors="xmlcharrefreplace",
     ) as fh:
-        fh.write(html_string + "\n")
+        fh.write(f"{html_string}\n")
 
     if error_no_files_not_found != 0:
         msg = f"{error_no_files_not_found} source file(s) not found."

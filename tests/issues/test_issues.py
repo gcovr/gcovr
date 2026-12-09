@@ -129,6 +129,7 @@ def test_issue_1168(gcovr_exec: "GcovrExecFixture") -> None:
         "--json-pretty",
         "--json=coverage.json",
         ".",
+        use_main=False,
     )
     gcovr_exec.compare_json()
 

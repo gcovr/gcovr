@@ -587,7 +587,7 @@ class GcovrTestCompare:
                             test_content, reference_file, encoding
                         )
             except AssertionError as e:  # pragma: no cover
-                all_compare_errors.append(str(e) + "\n")
+                all_compare_errors.append(f"{e}\n")
                 if self.update_reference:
                     reference_file = self.__update_reference_data(  # noqa: PLW2901
                         reference_file, test_content, encoding
@@ -1138,10 +1138,8 @@ class GcovrExecFixture:
     def raise_not_used_markers(self) -> None:
         """Must be called at the end of the test to get the markers which were not used."""
         if self.markers:
-            raise AssertionError(
-                "Following markers were not used: "
-                + ", ".join(m.name for m in self.markers)
-            )
+            msg = f"Following markers were not used: {', '.join(m.name for m in self.markers)}"
+            raise AssertionError(msg)
 
 
 @pytest.fixture

@@ -343,7 +343,7 @@ def doc(session: nox.Session) -> None:
                 or out_lines[-2].startswith(current_list_indention)
             ):
                 out_lines.pop()
-            current_list_indention = line.split("-", maxsplit=1)[0] + "  "
+            current_list_indention = f"{line.split('-', maxsplit=1)[0]}  "
         # Skip lines with link targets
         elif line.startswith(".. ") and line.rstrip().endswith(":"):
             continue
