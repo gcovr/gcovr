@@ -420,7 +420,18 @@ class CoverageContainer:
             else:
                 self.data[key] = filecov
         else:
-            covdata_dirname = self.dirname / dirname.relative_to(self.dirname).parts[0]
+            if dirname.is_relative_to(self.dirname):
+                covdata_dirname = (
+                    self.dirname / dirname.relative_to(self.dirname).parts[0]
+                )
+            elif self.dirname.parent != self.dirname:
+                # A file outside this directory, which a filter can let in
+                # from outside the root directory, goes into the container
+                # of the parent directory.
+                covdata_dirname = self.dirname.parent
+            else:
+                msg = f"{filecov.filename} is not below {self.dirname}."
+                raise ValueError(msg)
             if covdata_dirname in self.data:
                 covdata = self[covdata_dirname]
             else:

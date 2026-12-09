@@ -18,6 +18,8 @@ Bug fixes and small improvements:
 
 - Do not delete an output path that is not a regular file, such as ``/dev/null``,
   when checking that it can be written. (:issue:`1345`)
+- Fix crash with ``ValueError`` when a file outside the root directory is included
+  by a filter, a regression in 8.9. (:issue:`1347`)
 
 Documentation:
 
