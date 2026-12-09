@@ -31,7 +31,7 @@ def test(gcovr_exec: "GcovrExecFixture", *, activate_trace: bool) -> None:
     gcovr_exec.cxx_link(
         "subdir/testcase",
         *[
-            gcovr_exec.cxx_compile(source, target=source + ".o", options=["-DFOO"])
+            gcovr_exec.cxx_compile(source, target=f"{source}.o", options=["-DFOO"])
             for source in [
                 "subdir/A/file1.cpp",
                 "subdir/A/File2.cpp",

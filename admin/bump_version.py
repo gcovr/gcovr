@@ -52,7 +52,7 @@ COPYRIGHT = [
 ]
 LICENSE = "This software is distributed under the 3-clause BSD License."
 HEADER_END = (
-    " ****************************************************************************"
+    "****************************************************************************"
 )
 
 
@@ -63,29 +63,24 @@ def get_read_the_docs_version(version: str) -> str:
 
 def get_copyright_header(version: str, comment_char: str = "#") -> Iterator[str]:
     """Get the content of the copyright header."""
-    yield (
-        comment_char
-        + "  ************************** Copyrights and license ***************************"
-    )
-    yield comment_char
-    yield (
-        comment_char
-        + f" This file is part of gcovr {version}, a parsing and reporting tool for gcov."
-    )
-    yield comment_char + f" https://gcovr.com/en/{get_read_the_docs_version(version)}"
-    yield comment_char
-    yield (
-        comment_char
-        + " _____________________________________________________________________________"
-    )
-    yield comment_char
-    for line in COPYRIGHT:
-        yield comment_char + " " + line
-    yield comment_char
-    yield comment_char + " " + LICENSE
-    yield comment_char + " For more information, see the README.rst file."
-    yield comment_char
-    yield comment_char + HEADER_END
+    yield from [
+        comment_char if line == "" else f"{comment_char} {line}"
+        for line in [
+            "************************** Copyrights and license ***************************",
+            "",
+            f"This file is part of gcovr {version}, a parsing and reporting tool for gcov.",
+            f"https://gcovr.com/en/{get_read_the_docs_version(version)}",
+            "",
+            "_____________________________________________________________________________",
+            "",
+            *COPYRIGHT,
+            "",
+            LICENSE,
+            "For more information, see the README.rst file.",
+            "",
+            HEADER_END,
+        ]
+    ]
 
 
 def add_copyright_header_to_python_file(
@@ -110,7 +105,7 @@ def add_copyright_header_to_python_file(
     skipped_lines = []
     # skip lines until header end marker
     for line in iter_lines:
-        if len(line) > 0 and line == "#" + HEADER_END:
+        if len(line) > 0 and line == f"# {HEADER_END}":
             for line in iter_lines:  # noqa: PLW2901
                 if line != "":
                     # Use one empty line
@@ -218,7 +213,7 @@ def update_documentation(_fullname: Path, lines: list[str], version: str) -> lis
         if "NEXT" in line:
             line = re.sub(  # noqa: PLW2901
                 r"(\.\. (?:versionadded|versionchanged|deprecated|versionremoved):: )NEXT",
-                r"\g<1>" + version,
+                rf"\g<1>{version}",
                 line,
             )
         # We change:

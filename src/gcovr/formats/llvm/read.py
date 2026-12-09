@@ -243,7 +243,7 @@ def _llvm_profraw_to_json(options: Options, profraw: Path) -> dict[str, Any]:
         write_json_output(
             llvm_json_data,
             pretty=True,
-            filename=profdata.with_suffix(profdata.suffix + ".json"),
+            filename=profdata.with_suffix(f"{profdata.suffix}.json"),
             default_filename="",
         )
     return llvm_json_data

@@ -82,7 +82,7 @@ def test_standard(gcovr_exec: "GcovrExecFixture") -> None:
     gcovr_exec.compare_json()
 
     for file in all_gcda_files:
-        file_pattern = file.with_suffix(file.suffix + "*.gcov*").name
+        file_pattern = file.with_suffix(f"{file.suffix}*.gcov*").name
         matching_files = list(gcovr_exec.output_dir.rglob(file_pattern))
         check.is_true(
             len(matching_files) == 1,
@@ -186,7 +186,7 @@ def test_standard_ccache(gcovr_exec: "GcovrExecFixture") -> None:
                 *[
                     gcovr_exec.cxx_compile(
                         source,
-                        target=str(build_dir / (Path(source).name + ".o")),
+                        target=str(build_dir / f"{Path(source).name}.o"),
                         launcher="ccache",
                     )
                     for source in [
