@@ -151,27 +151,20 @@ def read_reports(options: Options) -> tuple[CoverageContainer, set[str]]:
         raise SanityCheckError(msg)
 
     if options.include_search_filter:
-        for search_path in options.search_paths:
-            LOGGER.debug("Search for included files in %s", search_path)
-            for fname in search_file(
-                lambda fname: any(
-                    f.match(fname) for f in options.include_search_filter
-                ),
-                search_path,
-                exclude_directory=options.exclude_directory,
+        LOGGER.debug("Search for included files in %s", options.root_dir)
+        for fname in search_file(
+            lambda fname: any(f.match(fname) for f in options.include_search_filter),
+            options.root_dir,
+            exclude_directory=options.exclude_directory,
+        ):
+            if is_file_excluded(
+                "source file", fname, options.include_filter, options.exclude_filter
             ):
-                # Return if the filename does not match the filter
-                # Return if the filename matches the exclude pattern
-                if is_file_excluded(
-                    "source file", fname, options.include_filter, options.exclude_filter
-                ):
-                    continue
+                continue
 
-                filecov = FileCoverage(Path("option --include"), filename=fname)
-                LOGGER.debug("Merge empty coverage data for %s", fname)
-                covdata.insert_file_coverage(
-                    filecov, get_merge_mode_from_options(options)
-                )
+            filecov = FileCoverage(Path("option --include"), filename=fname)
+            LOGGER.debug("Merge empty coverage data for %s", fname)
+            covdata.insert_file_coverage(filecov, get_merge_mode_from_options(options))
 
     if not covdata:
         LOGGER.warning(
