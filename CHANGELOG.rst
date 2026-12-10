@@ -20,6 +20,8 @@ New features and notable changes:
 
 Bug fixes and small improvements:
 
+- Restore wildcard matching in directory names for :option:`--json-add-tracefile`
+  and :option:`--cobertura-add-tracefile`. (:issue:`1351`)
 - Do not delete an output path that is not a regular file, such as ``/dev/null``,
   when checking that it can be written. (:issue:`1345`)
 

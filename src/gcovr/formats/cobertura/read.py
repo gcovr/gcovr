@@ -46,16 +46,9 @@ def read_report(options: Options) -> CoverageContainer:
     datafiles = list[Path]()
 
     for trace_file_glob in options.cobertura_tracefile:
-        root_dir = trace_file_glob.parent
         trace_files = [
-            (root_dir / e)
-            for e in sorted(
-                glob(  # noqa: PTH207
-                    trace_file_glob.name,
-                    root_dir=str(root_dir),
-                    recursive=True,
-                )
-            )
+            Path(e)
+            for e in sorted(glob(str(trace_file_glob), recursive=True))  # noqa: PTH207
         ]
         if not trace_files:
             msg = (
