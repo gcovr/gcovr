@@ -13,6 +13,11 @@ Breaking changes:
 - The :option:`--include` and :option:`--exclude` are now searched
   in :option:`--root` instead of the search paths which are the
   same if not specified. (:issue:`1350`)
+- The filter :option:`--filter`, :option:`--exclude` and :option:`--include`
+  do not match files outside :option:`--root` anymore. If the filters are
+  used inside a configuration file the directory of the configuration file
+  is used as context for the filter and an ArgumentTypeError is raised if
+  the path is outside of root. (:issue:`1353`)
 
 New features and notable changes:
 

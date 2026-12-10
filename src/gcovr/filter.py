@@ -50,32 +50,51 @@ class Filter:
 class AbsoluteFilter(Filter):
     """Class for a filename filter which matches against the real path of a file."""
 
+    def __init__(self, root_dir: Path | None, pattern: str) -> None:
+        """Initialize the filter."""
+        super().__init__(pattern)
+        self.root_dir = None if root_dir is None else root_dir.resolve()
+
     def match(self, path: Path) -> bool:
         """Return True if the given path with all symlinks resolved matches the filter."""
-        return super().match(path.resolve())
+        # Only sub paths of the root can match the filter.
+        if self.root_dir is None or path.is_relative_to(self.root_dir):
+            return super().match(path.resolve())
+
+        return False
 
 
 class RelativeFilter(Filter):
     """Class for a filename filter which matches against the relative paths of a file."""
 
-    def __init__(self, root: Path, pattern: str) -> None:
+    def __init__(self, root_dir: Path | None, root: Path, pattern: str) -> None:
         """Initialize the filter."""
         super().__init__(pattern)
+        self.root_dir = None if root_dir is None else root_dir.resolve()
         self.root = root.resolve()
 
     def match(self, path: Path) -> bool:
         """Return True if the given path with all symlinks resolved matches the filter."""
-        path = path.resolve()
+        # Only sub paths of the root can match the relative filter.
+        if self.root_dir is None or path.is_relative_to(self.root_dir):
+            path = path.resolve()
 
-        # On Windows, a relative path can never cross drive boundaries.
-        # If so, the relative filter cannot match.
-        if platform.system() == "Windows":
-            path_drive = path.drive
-            root_drive = self.root.drive
-            if path_drive != root_drive:  # pragma: no cover
-                return False
+            # On Windows, a relative path can never cross drive boundaries.
+            # If so, the relative filter cannot match.
+            if platform.system() == "Windows":
+                path_drive = path.drive
+                root_drive = self.root.drive
+                if path_drive != root_drive:  # pragma: no cover
+                    return False
 
-        return super().match(relpath(path, self.root))
+            return super().match(relpath(path, self.root))
+        LOGGER.debug(
+            "Path %s is not a sub path of root %s, so relative filter %s cannot match.",
+            path,
+            self.root,
+            self,
+        )
+        return False
 
     def __str__(self) -> str:
         """Get string representation of the filter."""
