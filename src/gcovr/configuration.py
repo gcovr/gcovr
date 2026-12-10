@@ -26,9 +26,11 @@ import os
 import re
 from argparse import SUPPRESS, ArgumentParser, ArgumentTypeError, _ArgumentGroup
 from dataclasses import dataclass
+from glob import escape
 from inspect import isclass
 from locale import getpreferredencoding
-from typing import TYPE_CHECKING, Any, Callable, ClassVar, Iterable, TextIO
+from pathlib import Path
+from typing import Any, Callable, ClassVar, Iterable, TextIO
 
 from . import formats
 from .exceptions import SanityCheckError
@@ -46,9 +48,6 @@ from .options import (
     relative_path,
 )
 from .timestamps import parse_timestamp
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def timestamp(value: str) -> datetime.datetime:
@@ -258,8 +257,9 @@ def _get_value_from_config_entry(
         if cfg_entry.filename is None:
             msg = "Conversion function must derive base directory from filename"
             raise AssertionError(msg)
+        # Only the value is a glob. The config file's own directory is literal.
         basedir = cfg_entry.filename.parent
-        value = basedir / cfg_entry.value
+        value = Path(escape(str(basedir))) / cfg_entry.value
     else:
         value = cfg_entry.value
 
