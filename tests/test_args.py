@@ -702,7 +702,7 @@ def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
     gcovr_exec.check_log(
         (
             logging.ERROR,
-            "Bad --covertura-add-tracefile option.\n\tThe specified file does not exist.",
+            "Bad --cobertura-add-tracefile option.\n\tThe specified file does not exist.",
         ),
         compare="contains",
     )

@@ -22,6 +22,8 @@ Bug fixes and small improvements:
 
 - Do not delete an output path that is not a regular file, such as ``/dev/null``,
   when checking that it can be written. (:issue:`1345`)
+- Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
+  or ``clang``. (:issue:`1352`)
 
 Documentation:
 

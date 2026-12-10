@@ -32,7 +32,7 @@ from ...data_model.merging import (
 from ...filter import is_file_excluded
 from ...logging import LOGGER
 from ...options import Options
-from ...utils import GZIP_SUFFIX
+from ...utils import GZIP_SUFFIX, normpath
 
 
 #
@@ -44,29 +44,29 @@ def read_report(options: Options) -> CoverageContainer:
     if len(options.json_tracefile) != 0:
         datafiles = list[Path]()
 
-        for trace_file_glob in options.json_tracefile:
-            root_dir = trace_file_glob.parent
-            trace_files = [
-                (root_dir / e)
+        for tracefile_glob in options.json_tracefile:
+            root_dir = tracefile_glob.parent
+            tracefiles = [
+                normpath(root_dir / e)
                 for e in sorted(
                     glob(  # noqa: PTH207
-                        trace_file_glob.name,
+                        tracefile_glob.name,
                         root_dir=str(root_dir),
                         recursive=True,
                     )
                 )
             ]
-            if not trace_files:
+            if not tracefiles:
                 msg = (
-                    f"Bad --json-add-tracefile={trace_file_glob} option.\n"
+                    f"Bad --json-add-tracefile={tracefile_glob} option.\n"
                     "\tThe specified file does not exist."
                 )
                 raise RuntimeError(msg)
 
             # Do not use a set to keep the order
-            for trace_file in trace_files:
-                if trace_file not in datafiles:
-                    datafiles.append(trace_file)
+            for tracefile in tracefiles:
+                if tracefile not in datafiles:
+                    datafiles.append(tracefile)
 
         # Here we need to validate the options again because it's possible that one file doesn't exist.
         if options.json_compare and len(datafiles) != 2:  # noqa: PLR2004
