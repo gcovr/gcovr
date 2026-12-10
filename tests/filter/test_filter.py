@@ -506,5 +506,7 @@ def test_include(gcovr_exec: "GcovrExecFixture") -> None:
         "--include=file1.cpp",
         "--json-pretty",
         "--json=coverage.json",
+        "--verbose",
+        use_main=False,
     )
     gcovr_exec.compare_json()

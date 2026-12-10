@@ -10,6 +10,10 @@ Next Release
 
 Breaking changes:
 
+- The :option:`--include` and :option:`--exclude` are now searched
+  in :option:`--root` instead of the search paths which are the
+  same if not specified. (:issue:`1350`)
+
 New features and notable changes:
 
 - Print an info message if an option is not used. (:issue:`1346`)
