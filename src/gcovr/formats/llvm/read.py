@@ -52,7 +52,13 @@ from ...exclusions import apply_all_exclusions, get_exclusion_options_from_optio
 from ...filter import Filter, is_file_excluded
 from ...logging import LOGGER
 from ...options import Options
-from ...utils import get_md5_hexdigest, read_source_file, search_file, write_json_output
+from ...utils import (
+    get_md5_hexdigest,
+    normpath,
+    read_source_file,
+    search_file,
+    write_json_output,
+)
 
 EXPECTED_TYPE = "llvm.coverage.json.export"
 EXPECTED_MAJOR_VERSIONS = [
@@ -243,7 +249,7 @@ def _llvm_profraw_to_json(options: Options, profraw: Path) -> dict[str, Any]:
         write_json_output(
             llvm_json_data,
             pretty=True,
-            filename=profdata.with_suffix(profdata.suffix + ".json"),
+            filename=profdata.with_suffix(f"{profdata.suffix}.json"),
             default_filename="",
         )
     return llvm_json_data
@@ -301,7 +307,7 @@ def read_json_files(
     file_data: dict[str, Any]
     branches_found = False
     for file_data in json_data["files"]:
-        filename = Path(file_data["filename"])
+        filename = normpath(Path(file_data["filename"]))
         if is_file_excluded(
             "source file", filename, options.include_filter, options.exclude_filter
         ):
@@ -394,7 +400,7 @@ def read_json_functions(
     """Read the functions from clang JSON coverage report."""
     function_data: dict[str, Any]
     for function_data in json_data["functions"]:
-        filenames = [Path(e) for e in function_data["filenames"]]
+        filenames = [normpath(Path(e)) for e in function_data["filenames"]]
         if is_file_excluded(
             "source file", filenames[0], options.include_filter, options.exclude_filter
         ):

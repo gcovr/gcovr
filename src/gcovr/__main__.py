@@ -332,7 +332,7 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
     #
     # The root filter isn't technically a filter,
     # but is used to turn absolute paths into relative paths
-    options.root_filter = re.compile("^" + re.escape(str(options.root_dir) + os.sep))
+    options.root_filter = re.compile(rf"^{re.escape(str(options.root_dir) + os.sep)}")
 
     def _setup_filter(
         option: str,
@@ -425,7 +425,9 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
         options.gcov_objdir = Path(options.gcov_objdir).absolute()
 
     if options.search_paths:
-        options.search_paths = [Path(p).absolute() for p in options.search_paths]
+        options.search_paths = [
+            normpath(Path(p).absolute()) for p in options.search_paths
+        ]
     else:
         options.search_paths = [options.root_dir]
 

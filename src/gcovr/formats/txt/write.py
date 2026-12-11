@@ -72,16 +72,16 @@ def write_report(
 
     with open_text_for_writing(output_file, "coverage.txt") as fh:
         # Header
-        fh.write("-" * line_width + "\n")
+        fh.write(f"{'-' * line_width}\n")
         fh.write(
             f"GCC Code Coverage Report{' (Diff mode)' if diff_report else ''}".center(
                 line_width
             ).rstrip()
-            + "\n"
         )
-        fh.write("Directory: " + options.root + "\n")
+        fh.write("\n")
+        fh.write(f"Directory: {options.root}\n")
 
-        fh.write("-" * line_width + "\n")
+        fh.write(f"{'-' * line_width}\n")
         fh.write("File".ljust(COL_FILE_WIDTH))
         # Data sorted by first metric.
         filecov_list = covdata.sorted_filecov(
@@ -91,10 +91,10 @@ def write_report(
             recurse=True,
         )
         if diff_report:
-            fh.write("State".rjust(COL_DIFF_STATE_WIDTH) + SEPARATOR + "Lines\n")
+            fh.write(f"{'State'.rjust(COL_DIFF_STATE_WIDTH)}{SEPARATOR}Lines\n")
             for filecov in filecov_list:
                 txt = _diff_report_file(filecov, options.root_filter)
-                fh.write(txt + "\n")
+                fh.write(f"{txt}\n")
         else:
             metrics_as_txt = list[str]()
             for metric in all_metrics:
@@ -115,13 +115,18 @@ def write_report(
                     raise SanityCheckError(msg)
 
                 metrics_as_txt.append(
-                    title_total.rjust(COL_TOTAL_COUNT_WIDTH)
-                    + title_covered.rjust(COL_COVERED_COUNT_WIDTH)
-                    + "Cover".rjust(COL_PERCENTAGE_WIDTH)
-                    + ((SEPARATOR + title_un_covered) if single_metric else "")
+                    "".join(
+                        [
+                            title_total.rjust(COL_TOTAL_COUNT_WIDTH),
+                            title_covered.rjust(COL_COVERED_COUNT_WIDTH),
+                            "Cover".rjust(COL_PERCENTAGE_WIDTH),
+                        ]
+                    )
                 )
-            fh.write(SEPARATOR.join(metrics_as_txt) + "\n")
-            fh.write("-" * line_width + "\n")
+                if single_metric:
+                    metrics_as_txt.append(title_un_covered)
+            fh.write(f"{SEPARATOR.join(metrics_as_txt)}\n")
+            fh.write(f"{'-' * line_width}\n")
 
             total_stat = dict[
                 Literal["line", "branch", "condition", "decision"], CoverageStat
@@ -133,25 +138,21 @@ def write_report(
                 filename = (
                     filename.ljust(COL_FILE_WIDTH)
                     if len(filename) < COL_FILE_WIDTH
-                    else filename + "\n" + " " * COL_FILE_WIDTH
+                    else f"{filename}\n{' ' * COL_FILE_WIDTH}"
                 )
                 fh.write(
-                    filename
-                    + _report_file(
-                        filecov, total_stat, report_covered=options.txt_report_covered
-                    )
-                    + "\n"
+                    f"{filename}{_report_file(filecov, total_stat, report_covered=options.txt_report_covered)}\n"
                 )
 
             # Footer & summary
-            fh.write("-" * line_width + "\n")
+            fh.write(f"{'-' * line_width}\n")
             metrics_as_txt = list[str]()
             for stat in total_stat.values():
                 metrics_as_txt.append(_format_line(stat, ""))
             fh.write(
-                "TOTAL".ljust(COL_FILE_WIDTH) + SEPARATOR.join(metrics_as_txt) + "\n"
+                f"{'TOTAL'.ljust(COL_FILE_WIDTH)}{SEPARATOR.join(metrics_as_txt)}\n"
             )
-            fh.write("-" * line_width + "\n")
+            fh.write(f"{'-' * line_width}\n")
 
 
 def write_summary_report(
@@ -203,7 +204,7 @@ def _diff_report_file(filecov: FileCoverage, root_filter: re.Pattern[str]) -> st
 
     filename = filename.ljust(COL_FILE_WIDTH)
     if len(filename) > COL_FILE_WIDTH:
-        filename = filename + "\n" + " " * COL_FILE_WIDTH
+        filename = f"{filename}\n{' ' * COL_FILE_WIDTH}"
 
     lines_with_diff = list[str]()
     for current_diff in CoverageDiff:
@@ -306,17 +307,17 @@ def _report_file(
 
 def _format_line(stat: CoverageStat, uncovered_lines: str) -> str:
     percent = "--" if stat.percent is None else str(int(stat.percent))
-    line = (
-        str(stat.total).rjust(COL_TOTAL_COUNT_WIDTH)
-        + str(stat.covered).rjust(COL_COVERED_COUNT_WIDTH)
-        + percent.rjust(COL_PERCENTAGE_WIDTH - 1)
-        + "%"
-    )
+    parts = [
+        str(stat.total).rjust(COL_TOTAL_COUNT_WIDTH),
+        str(stat.covered).rjust(COL_COVERED_COUNT_WIDTH),
+        percent.rjust(COL_PERCENTAGE_WIDTH - 1),
+        "%",
+    ]
 
     if uncovered_lines:
-        line += SEPARATOR + uncovered_lines
+        parts += [SEPARATOR, uncovered_lines]
 
-    return line
+    return "".join(parts)
 
 
 def _covered_lines_str(filecov: FileCoverage) -> str:

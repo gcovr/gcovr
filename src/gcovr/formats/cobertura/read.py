@@ -45,28 +45,28 @@ def read_report(options: Options) -> CoverageContainer:
 
     datafiles = list[Path]()
 
-    for trace_file_glob in options.cobertura_tracefile:
-        root_dir = trace_file_glob.parent
-        trace_files = [
+    for tracefile_glob in options.cobertura_tracefile:
+        root_dir = tracefile_glob.parent
+        tracefiles = [
             (root_dir / e)
             for e in sorted(
                 glob(  # noqa: PTH207
-                    trace_file_glob.name,
+                    tracefile_glob.name,
                     root_dir=str(root_dir),
                     recursive=True,
                 )
             )
         ]
-        if not trace_files:
+        if not tracefiles:
             msg = (
-                "Bad --covertura-add-tracefile option.\n"
+                "Bad --cobertura-add-tracefile option.\n"
                 "\tThe specified file does not exist."
             )
             raise RuntimeError(msg)
 
-        for trace_file in trace_files:
-            if trace_file not in datafiles:
-                datafiles.append(trace_file)
+        for tracefile in tracefiles:
+            if tracefile not in datafiles:
+                datafiles.append(tracefile)
 
     for data_source in datafiles:
         LOGGER.debug("Processing XML file: %s", data_source)
@@ -121,7 +121,7 @@ def _insert_line_from_xml(
         lineno = int(xml_line.get("number", ""))
     except Exception:  # pragma: no cover  # noqa: BLE001
         msg = (
-            "Bad --covertura-add-tracefile option.\n"
+            "Bad --cobertura-add-tracefile option.\n"
             f"'number' attribute is required and must be an integer: {etree.tostring(xml_line).decode()}\n"
         )
         raise RuntimeError(msg) from None
@@ -130,7 +130,7 @@ def _insert_line_from_xml(
         count = int(xml_line.get("hits", ""))
     except Exception:  # pragma: no cover  # noqa: BLE001
         msg = (
-            "Bad --covertura-add-tracefile option.\n"
+            "Bad --cobertura-add-tracefile option.\n"
             f"'hits' attribute is required and must be an integer: {etree.tostring(xml_line).decode()}\n"
         )
         raise RuntimeError(msg) from None

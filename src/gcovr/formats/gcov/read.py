@@ -188,12 +188,12 @@ def find_datafiles(
     gcda_files = []
     gcno_files = []
     known_file_stems = set()
-    for filename in files:
-        if filename.suffix == ".gcda":
-            gcda_files.append(filename)
-            known_file_stems.add(filename.stem)
-        elif filename.suffix == ".gcno":
-            gcno_files.append(filename)
+    for file in files:
+        if file.suffix == ".gcda":
+            gcda_files.append(file)
+            known_file_stems.add(file.stem)
+        elif file.suffix == ".gcno":
+            gcno_files.append(file)
     # remove gcno files that match a gcno stem
     gcno_files = [
         filename for filename in gcno_files if filename.stem not in known_file_stems
@@ -365,6 +365,8 @@ def guess_source_file_name(
             starting_dir,
             obj_dir,
         )
+
+    fname = normpath(fname)
 
     if is_fs_case_insensitive():
         fname = fix_case_of_path(fname)
@@ -1051,6 +1053,7 @@ def select_gcov_files_from_stdout(
         fname = Path(found.group(1))
         if not fname.is_absolute():
             fname = cwd / fname
+        fname = normpath(fname)
         all_files.add(fname)
 
         if is_file_excluded("gcov file", fname, include_filter, exclude_filter):

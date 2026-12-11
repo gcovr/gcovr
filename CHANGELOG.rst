@@ -10,6 +10,10 @@ Next Release
 
 Breaking changes:
 
+- The :option:`--include` and :option:`--exclude` are now searched
+  in :option:`--root` instead of the search paths which are the
+  same if not specified. (:issue:`1350`)
+
 New features and notable changes:
 
 - Print an info message if an option is not used. (:issue:`1346`)
@@ -18,6 +22,8 @@ Bug fixes and small improvements:
 
 - Do not delete an output path that is not a regular file, such as ``/dev/null``,
   when checking that it can be written. (:issue:`1345`)
+- Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
+  or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
   by a filter, a regression in 8.9. (:issue:`1347`)
 
