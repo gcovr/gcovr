@@ -25,7 +25,7 @@ Bug fixes and small improvements:
 - Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
   or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
-  by a filter, a regression in 8.9. (:issue:`1347`)
+  by a filter, a regression in 8.9. (:issue:`1347`, :issue:`1348`)
 
 Documentation:
 
