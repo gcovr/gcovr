@@ -61,6 +61,7 @@ class AbsoluteFilter(Filter):
         if self.root_dir is None or path.is_relative_to(self.root_dir):
             return super().match(path.resolve())
 
+        LOGGER.debug("Path is not a sub path of root directory.")
         return False
 
 
@@ -88,12 +89,8 @@ class RelativeFilter(Filter):
                     return False
 
             return super().match(relpath(path, self.root))
-        LOGGER.debug(
-            "Path %s is not a sub path of root %s, so relative filter %s cannot match.",
-            path,
-            self.root,
-            self,
-        )
+
+        LOGGER.debug("Path is not a sub path of root directory.")
         return False
 
     def __str__(self) -> str:
