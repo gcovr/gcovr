@@ -88,7 +88,7 @@ class FilterOption:
         self.regex = regex
         self.path_context = Path.cwd() if path_context is None else path_context
 
-    def build_filter(self) -> Filter:
+    def build_filter(self, root_dir: Path | None) -> Filter:
         """Return the filter object depending on the given RegEx."""
         # Try to detect unintended backslashes and warn.
         # Later, the regex engine may or may not raise a syntax error.
@@ -107,9 +107,9 @@ class FilterOption:
         if self.regex.startswith("/") or (
             (platform.system() == "Windows") and re.match(r"^[A-Za-z]:/", self.regex)
         ):
-            return AbsoluteFilter(self.regex)
+            return AbsoluteFilter(root_dir, self.regex)
 
-        return RelativeFilter(self.path_context, self.regex)
+        return RelativeFilter(root_dir, self.path_context, self.regex)
 
 
 class NonEmptyFilterOption(FilterOption):

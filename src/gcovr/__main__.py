@@ -337,13 +337,15 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
     def _setup_filter(
         option: str,
         patterns: list[FilterOption],
+        *,  # Force keyword arguments
         default_filter: Filter | None = None,
+        root_dir: Path | None = None,
     ) -> tuple[Filter, ...]:
         """Compile the filter and handle the exceptions."""
         try:
             filters = list[Filter]()
             if len(patterns):
-                filters = [f.build_filter() for f in patterns]
+                filters = [f.build_filter(root_dir) for f in patterns]
             elif default_filter is not None:
                 filters.append(default_filter)
             LOGGER.debug("Filters for %s: (%d)", option, len(filters))
@@ -374,15 +376,26 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
 
     try:
         options.include_filter = _setup_filter(
-            "--filter", options.include_filter, DirectoryPrefixFilter(options.root_dir)
+            "--filter",
+            options.include_filter,
+            root_dir=options.root_dir,
+            default_filter=DirectoryPrefixFilter(options.root_dir),
         )
-        options.exclude_filter = _setup_filter("--exclude", options.exclude_filter)
+        options.exclude_filter = _setup_filter(
+            "--exclude",
+            options.exclude_filter,
+            root_dir=options.root_dir,
+        )
         options.include_search_filter = _setup_filter(
-            "--include", options.include_search_filter
+            "--include",
+            options.include_search_filter,
+            root_dir=options.root_dir,
         )
 
         options.gcov_include_filter = _setup_filter(
-            "--gcov-filter", options.gcov_include_filter, AlwaysMatchFilter()
+            "--gcov-filter",
+            options.gcov_include_filter,
+            default_filter=AlwaysMatchFilter(),
         )
         options.gcov_exclude_filter = _setup_filter(
             "--gcov-exclude", options.gcov_exclude_filter

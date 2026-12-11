@@ -727,7 +727,7 @@ def test_import_corrupt_cobertura_file(
 def test_import_cobertura_file_with_invalid_line(
     gcovr_exec: "GcovrExecFixture", tmp_path: Path
 ) -> None:
-    xml_data = """<?xml version='1.0' encoding='UTF-8'?>
+    xml_data = f"""<?xml version='1.0' encoding='UTF-8'?>
 <!DOCTYPE coverage SYSTEM 'https://github.com/cobertura/cobertura/blob/e5eea8679ebce047ec6ccdfdbf6cf2c14b376875/cobertura/src/site/htdocs/xml/coverage-04.dtd'>
 <coverage
     line-rate="0.9"
@@ -745,7 +745,7 @@ def test_import_cobertura_file_with_invalid_line(
   <packages>
     <package name="source" line-rate="0.9" branch-rate="0.75" complexity="0.0">
       <classes>
-        <class name="code_cpp" filename="/path/to/source/code.cpp" line-rate="0.9" branch-rate="0.75" complexity="0.0">
+        <class name="code_cpp" filename="{tmp_path}/path/to/source/code.cpp" line-rate="0.9" branch-rate="0.75" complexity="0.0">
           <methods/>
           <lines>
             <line number="3" hits="3" branch="false"/>
@@ -763,10 +763,8 @@ def test_import_cobertura_file_with_invalid_line(
         fp.write(xml_data)
 
     gcovr_exec.gcovr(
-        "--cobertura-add-tracefile",
-        str(tempfile),
-        "--filter",
-        ".",
+        f"--cobertura-add-tracefile={tempfile}",
+        cwd=tmp_path,
         exitcode_ok=64,
     )
     gcovr_exec.check_log(
