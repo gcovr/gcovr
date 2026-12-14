@@ -24,6 +24,9 @@ Bug fixes and small improvements:
   when checking that it can be written. (:issue:`1345`)
 - Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
   or ``clang``. (:issue:`1352`)
+- Use all source directories of a Cobertura report given with
+  :option:`--cobertura-add-tracefile` instead of only the first one.
+  (:issue:`1354`)
 
 Documentation:
 
