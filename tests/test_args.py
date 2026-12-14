@@ -752,12 +752,14 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
     opts.include_filter = tuple(opts.include_filter)
     opts.root_dir = Path(tmp_path)
     covdata, _ = read_reports(opts)
-    filecovs = {filecov.filename: filecov for filecov in covdata.filecov(recurse=True)}
-    assert sorted(filecovs) == [
+    filecov_by_name = {
+        filecov.filename: filecov for filecov in covdata.filecov(recurse=True)
+    }
+    assert sorted(filecov_by_name) == [
         source_dirs[1] / "bar" / "__init__.py",
         source_dirs[0] / "foo" / "__init__.py",
     ]
-    linecov = filecovs[source_dirs[1] / "bar" / "__init__.py"].get_line(2)
+    linecov = filecov_by_name[source_dirs[1] / "bar" / "__init__.py"].get_line(2)
     assert linecov is not None
     assert linecov.count == 0
 
