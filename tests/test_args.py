@@ -699,10 +699,14 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
 
     # Like coverage.py with several source directories, the filename of
     # a class is relative to the source directory containing the file.
-    source_dirs = [tmp_path / "libs" / "foo" / "src", tmp_path / "libs" / "bar" / "src"]
-    for source_dir, package in zip(source_dirs, ["foo", "bar"], strict=True):
-        (source_dir / package).mkdir(parents=True)
-        (source_dir / package / "__init__.py").write_text("def f():\n    pass\n")
+    source_dirs = [
+        tmp_path / "libs" / "foo" / "src",
+        tmp_path / "libs" / "bar" / "src",
+    ]
+    for source_dir in source_dirs:
+        package_dir = source_dir / source_dir.parent.name
+        package_dir.mkdir(parents=True)
+        (package_dir / "__init__.py").write_text("def f():\n    pass\n")
 
     xml_data = f"""<?xml version='1.0' encoding='UTF-8'?>
 <coverage line-rate="0.75" branch-rate="0" lines-covered="3" lines-valid="4"
