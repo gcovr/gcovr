@@ -389,6 +389,23 @@ class CoverageContainer:
             else:
                 value.merge_lines(options)
 
+    def _expand_root(self, dirname: Path) -> None:
+        """Raise the root to the common ancestor, keeping existing subtrees."""
+        if Path(self.dirname.anchor) != Path(dirname.anchor):
+            return
+        while not dirname.is_relative_to(self.dirname):
+            child = CoverageContainer(self.dirname, self)
+            self.dirname = self.dirname.parent
+            # Files from other drives stay directly on the root.
+            for key in list(self.data):
+                if key.is_relative_to(child.dirname):
+                    item = self.data.pop(key)
+                    if isinstance(item, CoverageContainer):
+                        item.parent = child
+                    child[key] = item
+            if child:
+                self[child.dirname] = child
+
     def merge(self, other: CoverageContainer, options: MergeOptions) -> None:
         """
         Merge CoverageContainer information.
@@ -397,6 +414,10 @@ class CoverageContainer:
         """
         self._stats = None
         other._stats = None  # pylint: disable=protected-access
+        # Parallel workers may have included files outside the original root.
+        if self.dirname != other.dirname:
+            self._expand_root(other.dirname)
+            other._expand_root(self.dirname)
         # Set parent of items before merging them
         for item in other.values():
             if isinstance(item, CoverageContainer):
@@ -409,7 +430,9 @@ class CoverageContainer:
         """Add a file coverage item."""
         self._stats = None
         dirname = filecov.filename.parent
-        if dirname == self.dirname:
+        if self.parent is None and not dirname.is_relative_to(self.dirname):
+            self._expand_root(dirname)
+        if dirname == self.dirname or not dirname.is_relative_to(self.dirname):
             key = filecov.filename
             if key in self.data:
                 value = self.data[key]
@@ -420,18 +443,7 @@ class CoverageContainer:
             else:
                 self.data[key] = filecov
         else:
-            if dirname.is_relative_to(self.dirname):
-                covdata_dirname = (
-                    self.dirname / dirname.relative_to(self.dirname).parts[0]
-                )
-            elif self.dirname.parent != self.dirname:
-                # A file outside this directory, which a filter can let in
-                # from outside the root directory, goes into the container
-                # of the parent directory.
-                covdata_dirname = self.dirname.parent
-            else:
-                msg = f"{filecov.filename} is not below {self.dirname}."
-                raise ValueError(msg)
+            covdata_dirname = self.dirname / dirname.relative_to(self.dirname).parts[0]
             if covdata_dirname in self.data:
                 covdata = self[covdata_dirname]
             else:
