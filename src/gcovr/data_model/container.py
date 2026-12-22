@@ -395,18 +395,18 @@ class CoverageContainer:
         if self.dirname.anchor.lower() != dirname.anchor.lower():
             return
         # For Windows: Files from other drives stay directly on the root.
-        keys = [key for key in self.data if key.is_relative_to(self.dirname)]
+        keys_to_move = [key for key in self.data if key.is_relative_to(self.dirname)]
         while not dirname.is_relative_to(self.dirname):
-            if keys:
+            if keys_to_move:
                 child = CoverageContainer(self.dirname, self)
-                for key in keys:
+                for key in keys_to_move:
                     item = self.data.pop(key)
                     if isinstance(item, CoverageContainer):
                         item.parent = child
                     child[key] = item
                 self[child.dirname] = child
                 # The next level only needs to move the new child.
-                keys = [child.dirname]
+                keys_to_move = [child.dirname]
             self.dirname = self.dirname.parent
 
     def merge(self, other: CoverageContainer, options: MergeOptions) -> None:
