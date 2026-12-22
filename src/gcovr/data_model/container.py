@@ -391,20 +391,23 @@ class CoverageContainer:
 
     def _expand_root(self, dirname: Path) -> None:
         """Raise the root to the common ancestor, keeping existing subtrees."""
-        if Path(self.dirname.anchor) != Path(dirname.anchor):
+        # Compare like pathlib does on Windows, where drives and UNC shares ignore case.
+        if self.dirname.anchor.lower() != dirname.anchor.lower():
             return
+        # For Windows: Files from other drives stay directly on the root.
+        keys = [key for key in self.data if key.is_relative_to(self.dirname)]
         while not dirname.is_relative_to(self.dirname):
-            child = CoverageContainer(self.dirname, self)
-            self.dirname = self.dirname.parent
-            # Files from other drives stay directly on the root.
-            for key in list(self.data):
-                if key.is_relative_to(child.dirname):
+            if keys:
+                child = CoverageContainer(self.dirname, self)
+                for key in keys:
                     item = self.data.pop(key)
                     if isinstance(item, CoverageContainer):
                         item.parent = child
                     child[key] = item
-            if child:
                 self[child.dirname] = child
+                # The next level only needs to move the new child.
+                keys = [child.dirname]
+            self.dirname = self.dirname.parent
 
     def merge(self, other: CoverageContainer, options: MergeOptions) -> None:
         """
@@ -432,6 +435,8 @@ class CoverageContainer:
         dirname = filecov.filename.parent
         if self.parent is None and not dirname.is_relative_to(self.dirname):
             self._expand_root(dirname)
+        # The file is directly in this directory, or it is outside the root and the root
+        # couldn't be expanded (e.g. other drive on Windows).
         if dirname == self.dirname or not dirname.is_relative_to(self.dirname):
             key = filecov.filename
             if key in self.data:
