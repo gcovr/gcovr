@@ -77,11 +77,13 @@ def read_report(options: Options) -> CoverageContainer:
             msg = f"Bad --cobertura-add-tracefile option.\n{e}"
             raise RuntimeError(msg) from None
 
-        source_elem = root.find("./sources/source")
-        if source_elem is None:
+        source_dirs = [
+            Path(str(source_elem.text))
+            for source_elem in root.iterfind("./sources/source")
+        ]
+        if not source_dirs:
             msg = f"No source directory defined in file {data_source}"
             raise AssertionError(msg)
-        source_dir = Path(str(source_elem.text))
 
         gcovr_file: etree._Element
         for gcovr_file in root.xpath("./packages//class"):  # type: ignore [assignment, union-attr]
@@ -94,7 +96,7 @@ def read_report(options: Options) -> CoverageContainer:
                 )
                 continue
 
-            filename = source_dir / filename_str
+            filename = _get_source_file(source_dirs, filename_str)
             if is_file_excluded(
                 "source file", filename, options.include_filter, options.exclude_filter
             ):
@@ -109,6 +111,20 @@ def read_report(options: Options) -> CoverageContainer:
             covdata.insert_file_coverage(filecov, merge_options)
 
     return covdata
+
+
+def _get_source_file(source_dirs: list[Path], filename: str) -> Path:
+    """
+    Get the path of a file relative to one of the source directories.
+
+    A report can have several source directories (e.g. coverage.py with
+    several source packages), use the first one containing the file.
+    """
+    for source_dir in source_dirs:
+        if (source_dir / filename).is_file():
+            return source_dir / filename
+
+    return source_dirs[0] / filename
 
 
 def _insert_line_from_xml(

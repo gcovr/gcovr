@@ -693,6 +693,81 @@ def test_import_valid_cobertura_file(tmp_path: Path) -> None:
             assert len(branchcov_list) == 0
 
 
+def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
+    from gcovr.configuration import merge_options_and_set_defaults  # noqa: PLC0415
+    from gcovr.formats import read_reports  # noqa: PLC0415
+
+    # Like coverage.py with several source directories, the filename of
+    # a class is relative to the source directory containing the file.
+    source_dirs = [
+        tmp_path / "libs" / "foo" / "src",
+        tmp_path / "libs" / "bar" / "src",
+    ]
+    for source_dir in source_dirs:
+        package_dir = source_dir / source_dir.parent.name
+        package_dir.mkdir(parents=True)
+        (package_dir / "__init__.py").write_text("def f():\n    pass\n")
+
+    xml_data = f"""<?xml version='1.0' encoding='UTF-8'?>
+<coverage line-rate="0.75" branch-rate="0" lines-covered="3" lines-valid="4"
+    branches-covered="0" branches-valid="0" complexity="0" timestamp="" version="7.18.0">
+  <sources>
+    <source>{source_dirs[0]}</source>
+    <source>{source_dirs[1]}</source>
+  </sources>
+  <packages>
+    <package name="foo" line-rate="1" branch-rate="0" complexity="0">
+      <classes>
+        <class name="__init__.py" filename="foo/__init__.py" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="1" hits="1"/>
+            <line number="2" hits="1"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+    <package name="bar" line-rate="0.5" branch-rate="0" complexity="0">
+      <classes>
+        <class name="__init__.py" filename="bar/__init__.py" line-rate="0.5" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="1" hits="1"/>
+            <line number="2" hits="0"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>
+"""
+    tempfile = tmp_path / "coverage.xml"
+    tempfile.write_text(xml_data)
+
+    opts = merge_options_and_set_defaults(
+        [
+            {
+                "cobertura_tracefile": [tempfile],
+                "include_filter": [AlwaysMatchFilter()],
+                "root": tmp_path,
+            }
+        ]
+    )
+    opts.include_filter = tuple(opts.include_filter)
+    opts.root_dir = Path(tmp_path)
+    covdata, _ = read_reports(opts)
+    filecov_by_name = {
+        filecov.filename: filecov for filecov in covdata.filecov(recurse=True)
+    }
+    assert sorted(filecov_by_name) == [
+        source_dirs[1] / "bar" / "__init__.py",
+        source_dirs[0] / "foo" / "__init__.py",
+    ]
+    linecov = filecov_by_name[source_dirs[1] / "bar" / "__init__.py"].get_line(2)
+    assert linecov is not None
+    assert linecov.count == 0
+
+
 def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
     gcovr_exec.gcovr(
         "--cobertura-add-tracefile",
