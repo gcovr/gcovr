@@ -26,6 +26,9 @@ Bug fixes and small improvements:
   or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
   by a filter, a regression in 8.9. (:issue:`1347`, :issue:`1348`)
+- Use all source directories of a Cobertura report given with
+  :option:`--cobertura-add-tracefile` instead of only the first one.
+  (:issue:`1354`)
 
 Documentation:
 
@@ -35,6 +38,10 @@ Internal changes:
 
 8.9 (01 December 2026)
 ----------------------
+
+Known bugs:
+
+- :ref:`fix_1354`
 
 New features and notable changes:
 
@@ -78,6 +85,7 @@ Known bgs:
 
 - :ref:`fix_1339`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 New features and notable changes:
 
@@ -104,6 +112,7 @@ Known bugs:
 
 - :ref:`fix_1320`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -181,6 +190,7 @@ Known bugs:
 - :ref:`fix_1285`
 - :ref:`fix_1290`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -211,6 +221,7 @@ Known bugs:
 - :ref:`fix_1285`
 - :ref:`fix_1290`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -317,6 +328,7 @@ Known bugs:
 - :ref:`fix_1206_2`
 - :ref:`fix_1270`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -431,6 +443,7 @@ Known bugs:
 - :ref:`fix_1176`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -496,6 +509,7 @@ Known bugs:
 - :ref:`fix_1171_1`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -526,6 +540,7 @@ Known bugs:
 - :ref:`fix_1171_1`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -560,6 +575,7 @@ Known bugs:
 - :ref:`fix_1171_1`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 
@@ -627,6 +643,10 @@ Internal changes:
 7.2 (24 February 2024)
 ----------------------
 
+Known bugs:
+
+- :ref:`fix_1354`
+
 Fix tagging issue of 7.1, no functional change.
 
 .. _release_7_1:
@@ -642,6 +662,7 @@ Known bugs:
 - :ref:`fix_1138`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 New features and notable changes:
 
@@ -678,6 +699,7 @@ Known bugs:
 - :ref:`fix_1089`
 - :ref:`fix_1197`
 - :ref:`fix_1342`
+- :ref:`fix_1354`
 
 Breaking changes:
 

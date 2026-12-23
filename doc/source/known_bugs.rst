@@ -9,6 +9,24 @@ Known bugs
 This list contains bugs for version 6.0 and newer, always check the latest
 version of this file available `here <https://gcovr.com/en/latest/known_bugs.html>`_.
 
+.. _fix_1354:
+
+Only the first source directory of a Cobertura report is used
+-------------------------------------------------------------
+
+.. list-table::
+
+   * - Introduced
+     - :ref:`release_7_0`
+
+   * - Fixed
+     - :ref:`next_release`, :issue:`1354`
+
+When reading a ``Cobertura`` report with :option:`--cobertura-add-tracefile`
+only the first ``<source>`` element is used. The filenames of classes in other
+source directories are resolved relative to the first source directory, so the
+files are reported with a wrong path.
+
 .. _fix_1342:
 
 Relative filters for ``--gcov-filter`` only work with cwd as root
