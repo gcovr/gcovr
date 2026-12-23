@@ -73,6 +73,7 @@ The following developers contributed to gcovr (ordered alphabetically):
     Pablo Martín,
     Phil Clapham,
     Piotr Dziwinski,
+    RemiKG,
     Reto Schneider,
     Richard Kjerstadius,
     Robert Rosengren,

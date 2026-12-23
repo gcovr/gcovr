@@ -17,7 +17,6 @@
 
 """GCOVR Cobertura report."""
 
-from glob import glob
 from pathlib import Path
 
 from lxml import etree  # nosec # We only write XML files
@@ -31,7 +30,7 @@ from ...data_model.coverage import (
 from ...data_model.merging import MergeOptions, get_merge_mode_from_options
 from ...filter import is_file_excluded
 from ...logging import LOGGER
-from ...options import Options
+from ...options import Options, expand_tracefiles
 
 
 #
@@ -46,17 +45,7 @@ def read_report(options: Options) -> CoverageContainer:
     datafiles = list[Path]()
 
     for tracefile_glob in options.cobertura_tracefile:
-        root_dir = tracefile_glob.parent
-        tracefiles = [
-            (root_dir / e)
-            for e in sorted(
-                glob(  # noqa: PTH207
-                    tracefile_glob.name,
-                    root_dir=str(root_dir),
-                    recursive=True,
-                )
-            )
-        ]
+        tracefiles = expand_tracefiles(tracefile_glob)
         if not tracefiles:
             msg = (
                 "Bad --cobertura-add-tracefile option.\n"

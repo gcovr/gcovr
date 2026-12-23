@@ -596,6 +596,54 @@ def test_html_injection_via_json(
     )
 
 
+@pytest.mark.parametrize("use_config", [True, False])
+@pytest.mark.parametrize(
+    ("option", "suffix"),
+    [("add-tracefile", "json"), ("cobertura-add-tracefile", "xml")],
+)
+def test_tracefiles_in_subdirectories(
+    gcovr_exec: "GcovrExecFixture",
+    tmp_path: Path,
+    option: str,
+    suffix: str,
+    *,
+    use_config: bool,
+) -> None:
+    """Expand directory wildcards while keeping the config directory literal."""
+    import json  # noqa: PLC0415
+    from html import escape  # noqa: PLC0415
+
+    for directory, name in (("[ci]", "first"), ("[ci]", "second"), ("c", "other")):
+        shard = tmp_path / directory / "runs" / name
+        shard.mkdir(parents=True)
+        if suffix == "json":
+            report = json.dumps(
+                {
+                    "gcovr/format_version": FORMAT_VERSION,
+                    "files": [{"file": f"{name}.c", "functions": [], "lines": []}],
+                }
+            )
+        else:
+            report = (
+                f"<coverage><sources><source>{escape(tmp_path.as_posix())}</source></sources>"
+                f'<packages><package><classes><class filename="{name}.c"/>'
+                "</classes></package></packages></coverage>"
+            )
+        (shard / f"coverage.{suffix}").write_text(report, encoding="utf-8")
+
+    pattern = f"runs/**/coverage.{suffix}"
+    if use_config:
+        config = tmp_path / "[ci]" / "gcovr.cfg"
+        config.write_text(f"{option} = {pattern}\n", encoding="utf-8")
+        gcovr_exec.gcovr("--config", config, "--json", cwd=tmp_path)
+    else:
+        gcovr_exec.gcovr(f"--{option}", f"[[]ci]/{pattern}", "--json", cwd=tmp_path)
+    assert {f["file"] for f in json.loads(gcovr_exec.out)["files"]} == {
+        "first.c",
+        "second.c",
+    }
+
+
 def test_import_valid_cobertura_file(tmp_path: Path) -> None:
     from gcovr.configuration import merge_options_and_set_defaults  # noqa: PLC0415
     from gcovr.formats import read_reports  # noqa: PLC0415
