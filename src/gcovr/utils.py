@@ -201,7 +201,7 @@ def commonpath(files: list[Path]) -> Path:
 
     # make the path relative
     if prefix_path:
-        prefix_path = Path(os.path.relpath(prefix_path, Path.cwd().resolve()))
+        prefix_path = Path(relpath(prefix_path, Path.cwd().resolve()))
         LOGGER.debug("Common relative prefix path is '%s'.", prefix_path)
     return prefix_path
 

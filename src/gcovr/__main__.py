@@ -320,13 +320,6 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
     options.root_dir = normpath(Path(options.root).absolute())
     options.root = str(options.root)
 
-    for name in (
-        "cobertura_tracefile",
-        "json_tracefile",
-    ):
-        if value := getattr(options, name):
-            setattr(options, name, [Path(e) for e in value])
-
     #
     # Setup filters
     #
@@ -425,7 +418,9 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
         options.gcov_objdir = Path(options.gcov_objdir).absolute()
 
     if options.search_paths:
-        options.search_paths = [Path(p).absolute() for p in options.search_paths]
+        options.search_paths = [
+            normpath(Path(p).absolute()) for p in options.search_paths
+        ]
     else:
         options.search_paths = [options.root_dir]
 

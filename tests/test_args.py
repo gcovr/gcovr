@@ -596,14 +596,20 @@ def test_html_injection_via_json(
     )
 
 
+@pytest.mark.parametrize("use_config", [True, False])
 @pytest.mark.parametrize(
     ("option", "suffix"),
     [("add-tracefile", "json"), ("cobertura-add-tracefile", "xml")],
 )
 def test_tracefiles_in_subdirectories(
-    gcovr_exec: "GcovrExecFixture", tmp_path: Path, option: str, suffix: str
+    gcovr_exec: "GcovrExecFixture",
+    tmp_path: Path,
+    option: str,
+    suffix: str,
+    *,
+    use_config: bool,
 ) -> None:
-    """Only the configured pattern may contain wildcards, not the config directory."""
+    """Expand directory wildcards while keeping the config directory literal."""
     import json  # noqa: PLC0415
     from html import escape  # noqa: PLC0415
 
@@ -625,9 +631,13 @@ def test_tracefiles_in_subdirectories(
             )
         (shard / f"coverage.{suffix}").write_text(report, encoding="utf-8")
 
-    config = tmp_path / "[ci]" / "gcovr.cfg"
-    config.write_text(f"{option} = runs/**/coverage.{suffix}\n", encoding="utf-8")
-    gcovr_exec.gcovr("--root", tmp_path, "--config", config, "--json")
+    pattern = f"runs/**/coverage.{suffix}"
+    if use_config:
+        config = tmp_path / "[ci]" / "gcovr.cfg"
+        config.write_text(f"{option} = {pattern}\n", encoding="utf-8")
+        gcovr_exec.gcovr("--config", config, "--json", cwd=tmp_path)
+    else:
+        gcovr_exec.gcovr(f"--{option}", f"[[]ci]/{pattern}", "--json", cwd=tmp_path)
     assert {f["file"] for f in json.loads(gcovr_exec.out)["files"]} == {
         "first.c",
         "second.c",
@@ -731,6 +741,81 @@ def test_import_valid_cobertura_file(tmp_path: Path) -> None:
             assert len(branchcov_list) == 0
 
 
+def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
+    from gcovr.configuration import merge_options_and_set_defaults  # noqa: PLC0415
+    from gcovr.formats import read_reports  # noqa: PLC0415
+
+    # Like coverage.py with several source directories, the filename of
+    # a class is relative to the source directory containing the file.
+    source_dirs = [
+        tmp_path / "libs" / "foo" / "src",
+        tmp_path / "libs" / "bar" / "src",
+    ]
+    for source_dir in source_dirs:
+        package_dir = source_dir / source_dir.parent.name
+        package_dir.mkdir(parents=True)
+        (package_dir / "__init__.py").write_text("def f():\n    pass\n")
+
+    xml_data = f"""<?xml version='1.0' encoding='UTF-8'?>
+<coverage line-rate="0.75" branch-rate="0" lines-covered="3" lines-valid="4"
+    branches-covered="0" branches-valid="0" complexity="0" timestamp="" version="7.18.0">
+  <sources>
+    <source>{source_dirs[0]}</source>
+    <source>{source_dirs[1]}</source>
+  </sources>
+  <packages>
+    <package name="foo" line-rate="1" branch-rate="0" complexity="0">
+      <classes>
+        <class name="__init__.py" filename="foo/__init__.py" line-rate="1" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="1" hits="1"/>
+            <line number="2" hits="1"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+    <package name="bar" line-rate="0.5" branch-rate="0" complexity="0">
+      <classes>
+        <class name="__init__.py" filename="bar/__init__.py" line-rate="0.5" branch-rate="0" complexity="0">
+          <methods/>
+          <lines>
+            <line number="1" hits="1"/>
+            <line number="2" hits="0"/>
+          </lines>
+        </class>
+      </classes>
+    </package>
+  </packages>
+</coverage>
+"""
+    tempfile = tmp_path / "coverage.xml"
+    tempfile.write_text(xml_data)
+
+    opts = merge_options_and_set_defaults(
+        [
+            {
+                "cobertura_tracefile": [tempfile],
+                "include_filter": [AlwaysMatchFilter()],
+                "root": tmp_path,
+            }
+        ]
+    )
+    opts.include_filter = tuple(opts.include_filter)
+    opts.root_dir = Path(tmp_path)
+    covdata, _ = read_reports(opts)
+    filecov_by_name = {
+        filecov.filename: filecov for filecov in covdata.filecov(recurse=True)
+    }
+    assert sorted(filecov_by_name) == [
+        source_dirs[1] / "bar" / "__init__.py",
+        source_dirs[0] / "foo" / "__init__.py",
+    ]
+    linecov = filecov_by_name[source_dirs[1] / "bar" / "__init__.py"].get_line(2)
+    assert linecov is not None
+    assert linecov.count == 0
+
+
 def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
     gcovr_exec.gcovr(
         "--cobertura-add-tracefile",
@@ -740,7 +825,7 @@ def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
     gcovr_exec.check_log(
         (
             logging.ERROR,
-            "Bad --covertura-add-tracefile option.\n\tThe specified file does not exist.",
+            "Bad --cobertura-add-tracefile option.\n\tThe specified file does not exist.",
         ),
         compare="contains",
     )

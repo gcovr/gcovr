@@ -25,6 +25,8 @@ import platform
 import re
 from abc import abstractmethod
 from argparse import ArgumentParser, ArgumentTypeError, Namespace
+from dataclasses import dataclass
+from glob import glob
 from pathlib import Path
 from typing import Any, Callable
 
@@ -78,6 +80,28 @@ def relative_path(value: str, basedir: Path | None = None) -> Path:
         path_value = basedir / value
 
     return relpath(path_value, Path.cwd())
+
+
+@dataclass(frozen=True)
+class TracefilePattern:
+    """A tracefile glob relative to the directory containing the config file."""
+
+    pattern: str
+    basedir: Path
+
+    def __str__(self) -> str:
+        """Show the full pattern in error messages."""
+        return str(self.basedir / self.pattern)
+
+
+def expand_tracefiles(value: str | Path | TracefilePattern) -> list[Path]:
+    """Expand wildcards in the pattern, keeping the config directory literal."""
+    if isinstance(value, TracefilePattern):
+        basedir, pattern = value.basedir, value.pattern
+    else:
+        basedir, pattern = Path(), str(value)
+    matches = glob(pattern, root_dir=basedir, recursive=True)  # noqa: PTH207
+    return [basedir / match for match in sorted(matches)]
 
 
 class FilterOption:

@@ -17,7 +17,6 @@
 
 """GCOVR Cobertura report."""
 
-from glob import glob
 from pathlib import Path
 
 from lxml import etree  # nosec # We only write XML files
@@ -31,7 +30,7 @@ from ...data_model.coverage import (
 from ...data_model.merging import MergeOptions, get_merge_mode_from_options
 from ...filter import is_file_excluded
 from ...logging import LOGGER
-from ...options import Options
+from ...options import Options, expand_tracefiles
 
 
 #
@@ -45,21 +44,18 @@ def read_report(options: Options) -> CoverageContainer:
 
     datafiles = list[Path]()
 
-    for trace_file_glob in options.cobertura_tracefile:
-        trace_files = [
-            Path(e)
-            for e in sorted(glob(str(trace_file_glob), recursive=True))  # noqa: PTH207
-        ]
-        if not trace_files:
+    for tracefile_glob in options.cobertura_tracefile:
+        tracefiles = expand_tracefiles(tracefile_glob)
+        if not tracefiles:
             msg = (
-                "Bad --covertura-add-tracefile option.\n"
+                "Bad --cobertura-add-tracefile option.\n"
                 "\tThe specified file does not exist."
             )
             raise RuntimeError(msg)
 
-        for trace_file in trace_files:
-            if trace_file not in datafiles:
-                datafiles.append(trace_file)
+        for tracefile in tracefiles:
+            if tracefile not in datafiles:
+                datafiles.append(tracefile)
 
     for data_source in datafiles:
         LOGGER.debug("Processing XML file: %s", data_source)
@@ -70,11 +66,13 @@ def read_report(options: Options) -> CoverageContainer:
             msg = f"Bad --cobertura-add-tracefile option.\n{e}"
             raise RuntimeError(msg) from None
 
-        source_elem = root.find("./sources/source")
-        if source_elem is None:
+        source_dirs = [
+            Path(str(source_elem.text))
+            for source_elem in root.iterfind("./sources/source")
+        ]
+        if not source_dirs:
             msg = f"No source directory defined in file {data_source}"
             raise AssertionError(msg)
-        source_dir = Path(str(source_elem.text))
 
         gcovr_file: etree._Element
         for gcovr_file in root.xpath("./packages//class"):  # type: ignore [assignment, union-attr]
@@ -87,7 +85,7 @@ def read_report(options: Options) -> CoverageContainer:
                 )
                 continue
 
-            filename = source_dir / filename_str
+            filename = _get_source_file(source_dirs, filename_str)
             if is_file_excluded(
                 "source file", filename, options.include_filter, options.exclude_filter
             ):
@@ -104,6 +102,20 @@ def read_report(options: Options) -> CoverageContainer:
     return covdata
 
 
+def _get_source_file(source_dirs: list[Path], filename: str) -> Path:
+    """
+    Get the path of a file relative to one of the source directories.
+
+    A report can have several source directories (e.g. coverage.py with
+    several source packages), use the first one containing the file.
+    """
+    for source_dir in source_dirs:
+        if (source_dir / filename).is_file():
+            return source_dir / filename
+
+    return source_dirs[0] / filename
+
+
 def _insert_line_from_xml(
     filecov: FileCoverage,
     data_sources: Path,
@@ -114,7 +126,7 @@ def _insert_line_from_xml(
         lineno = int(xml_line.get("number", ""))
     except Exception:  # pragma: no cover  # noqa: BLE001
         msg = (
-            "Bad --covertura-add-tracefile option.\n"
+            "Bad --cobertura-add-tracefile option.\n"
             f"'number' attribute is required and must be an integer: {etree.tostring(xml_line).decode()}\n"
         )
         raise RuntimeError(msg) from None
@@ -123,7 +135,7 @@ def _insert_line_from_xml(
         count = int(xml_line.get("hits", ""))
     except Exception:  # pragma: no cover  # noqa: BLE001
         msg = (
-            "Bad --covertura-add-tracefile option.\n"
+            "Bad --cobertura-add-tracefile option.\n"
             f"'hits' attribute is required and must be an integer: {etree.tostring(xml_line).decode()}\n"
         )
         raise RuntimeError(msg) from None

@@ -91,6 +91,7 @@ The following developers contributed to gcovr (ordered alphabetically):
     trapzero,
     Will Thompson,
     William Hart,
+    Ying-Chun Lee,
     Zachary J. Fields,
     Zachary P. Hensley,
     and possibly others.
