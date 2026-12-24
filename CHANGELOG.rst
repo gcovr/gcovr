@@ -28,7 +28,7 @@ Bug fixes and small improvements:
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
 - Use the same line counts as ``llvm-cov`` if :option:`--llvm-profdata-executable`
-  is used. (:issue:`1355`)
+  is used. (:issue:`1356`)
 
 Documentation:
 
