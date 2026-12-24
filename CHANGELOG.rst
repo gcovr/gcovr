@@ -27,6 +27,8 @@ Bug fixes and small improvements:
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
+- Use the same line counts as ``llvm-cov`` if :option:`--llvm-profdata-executable`
+  is used. (:issue:`1355`)
 
 Documentation:
 

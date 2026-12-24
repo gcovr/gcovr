@@ -322,12 +322,17 @@ def read_json_files(
                 segments_by_line[segment.line] = list[Segment]()
             segments_by_line[segment.line].append(segment)
 
+        wrapped_segment: Segment | None = None
         for lineno, segments in segments_by_line.items():
+            count = _get_line_count(segments, wrapped_segment)
+            wrapped_segment = segments[-1]
+            if count is None:
+                continue
             filecov.insert_line_coverage(
                 data_source,
                 merge_options,
                 lineno=lineno,
-                count=max(segment.count for segment in segments),
+                count=count,
                 function_name=None,
                 block_ids=None,
                 md5=None,
@@ -538,3 +543,26 @@ class FunctionRegion:
     """Identifier for the expanded file, if applicable."""
     kind: RegionKind
     """Type of region (e.g., code, gap, etc.)."""
+
+
+def _get_line_count(
+    segments: list[Segment], wrapped_segment: Segment | None
+) -> int | None:
+    """
+    Get the execution count of a line, None if the line isn't mapped.
+
+    This is the logic of LineCoverageStats in
+    <https://github.com/llvm/llvm-project/blob/main/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp>.
+    The wrapped segment is the last segment before the line.
+    """
+    entries = [s for s in segments if s.has_count and s.is_region_entry]
+    is_wrapped = wrapped_segment is not None and wrapped_segment.has_count
+    starts_skipped = segments[0].is_region_entry and not segments[0].has_count
+    if not entries and (starts_skipped or not is_wrapped):
+        return None
+
+    return max(
+        wrapped_segment.count if wrapped_segment is not None else 0,
+        *(s.count for s in entries if not s.is_gap_region),
+        0,
+    )
