@@ -15,6 +15,7 @@
 #
 # ****************************************************************************
 
+import json
 import re
 import typing
 
@@ -26,6 +27,7 @@ from tests.conftest import (
     IS_GCC,
     IS_LINUX,
     USE_GCC_JSON_INTERMEDIATE_FORMAT,
+    USE_PROFDATA_POSSIBLE,
 )
 
 if typing.TYPE_CHECKING:
@@ -1005,3 +1007,31 @@ def test_gcov_exclude(gcovr_exec: "GcovrExecFixture") -> None:
         not in gcovr_exec.err
     )
     gcovr_exec.compare_json()
+
+
+@pytest.mark.skipif(
+    not USE_PROFDATA_POSSIBLE,
+    reason="LLVM profdata is needed.",
+)
+def test_exclude_noncode_llvm_profdata(gcovr_exec: "GcovrExecFixture") -> None:
+    """Test the exclusions which need the source code."""
+    gcovr_exec.use_llvm_profdata = True
+    gcovr_exec.cxx_link("testcase", "main.cpp")
+
+    gcovr_exec.run("./testcase")
+    gcovr_exec.gcovr(
+        "--exclude-unreachable-branches",
+        "--exclude-noncode-lines",
+        "--llvm-cov-binary=./testcase",
+        "--json=coverage.json",
+        "default.profraw",
+        use_main=False,
+    )
+    report = json.loads(
+        (gcovr_exec.output_dir / "coverage.json").read_text(encoding="utf-8")
+    )
+    # Branches are only exported since clang 12
+    expected_lines = [3, 4] if gcovr_exec.cc_version() >= 12 else []  # noqa: PLR2004
+    assert [
+        line["line_number"] for line in report["files"][0]["lines"] if line["branches"]
+    ] == expected_lines
