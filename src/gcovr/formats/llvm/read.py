@@ -552,7 +552,7 @@ def _get_line_count(
     Get the execution count of a line, None if the line isn't mapped.
 
     This is the logic of LineCoverageStats in
-    <https://github.com/llvm/llvm-project/blob/main/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp>.
+    <https://github.com/llvm/llvm-project/blob/3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp>.
     The wrapped segment is the last segment before the line.
     """
     entries = [s for s in segments if s.has_count and s.is_region_entry]
@@ -564,5 +564,5 @@ def _get_line_count(
     return max(
         wrapped_segment.count if wrapped_segment is not None else 0,
         *(s.count for s in entries if not s.is_gap_region),
-        0,
+        0,  # To ensure we have at least two arguments to max.
     )

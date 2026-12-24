@@ -9,6 +9,23 @@ Known bugs
 This list contains bugs for version 6.0 and newer, always check the latest
 version of this file available `here <https://gcovr.com/en/latest/known_bugs.html>`_.
 
+.. _fix_1356:
+
+Wrong line counts for LLVM source based code coverage
+-----------------------------------------------------
+
+.. list-table::
+
+   * - Introduced
+     - :ref:`release_8_5`
+
+   * - Fixed
+     - :ref:`next_release`, :issue:`1356`
+
+If :option:`--llvm-profdata-executable` is used, the line counts can differ from
+``llvm-cov``. For example, the closing brace of a block which was never executed
+can be reported as covered.
+
 .. _fix_1354:
 
 Only the first source directory of a Cobertura report is used
