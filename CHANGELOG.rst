@@ -27,6 +27,9 @@ Bug fixes and small improvements:
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
+- Fix crash of :option:`--exclude-unreachable-branches` and
+  :option:`--exclude-noncode-lines` if :option:`--llvm-profdata-executable`
+  is used. (:issue:`1358`)
 
 Documentation:
 

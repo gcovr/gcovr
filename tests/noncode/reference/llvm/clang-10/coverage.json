@@ -1,0 +1,46 @@
+{
+    "gcovr/format_version": "0.15",
+    "files": [
+        {
+            "file": "main.cpp",
+            "lines": [
+                {
+                    "line_number": 4,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "2a787a1309f19379bb0e3d8434d2a18d"
+                },
+                {
+                    "line_number": 5,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "427e34b6685aaa3ca90855a893bf0ddb"
+                },
+                {
+                    "line_number": 9,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "2346f8c9887231d4dc95411978ecfabf"
+                },
+                {
+                    "line_number": 11,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "68e4fcd72e87ba52e753d0af1b16fc7d"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "main",
+                    "lineno": 4,
+                    "execution_count": 1,
+                    "blocks_percent": 50.0,
+                    "pos": [
+                        "4:34",
+                        "11:5"
+                    ]
+                }
+            ]
+        }
+    ]
+}

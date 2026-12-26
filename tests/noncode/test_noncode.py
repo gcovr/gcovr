@@ -19,19 +19,28 @@ import typing
 
 import pytest
 
+from tests.conftest import USE_PROFDATA_POSSIBLE
+
 if typing.TYPE_CHECKING:
     from tests.conftest import GcovrExecFixture
 
 
 @pytest.mark.json
-def test(gcovr_exec: "GcovrExecFixture") -> None:
+@pytest.mark.parametrize(
+    "input_format",
+    ["gcov", "llvm"] if USE_PROFDATA_POSSIBLE else ["gcov"],
+)
+def test(gcovr_exec: "GcovrExecFixture", input_format: str) -> None:
     """A simple test that verifies line coverage with no branches."""
+    gcovr_exec.use_llvm_profdata = input_format == "llvm"
     gcovr_exec.cxx_link("testcase", "main.cpp")
 
     gcovr_exec.run("./testcase")
     gcovr_exec.gcovr(
+        *(["--llvm-cov-binary=./testcase"] if gcovr_exec.use_llvm_profdata else []),
         "--exclude-noncode-lines",
         "--json-pretty",
         "--json=coverage.json",
+        use_main=not gcovr_exec.use_llvm_profdata,
     )
     gcovr_exec.compare_json()
