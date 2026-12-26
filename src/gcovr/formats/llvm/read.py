@@ -546,23 +546,38 @@ class FunctionRegion:
 
 
 def _get_line_count(
-    segments: list[Segment], wrapped_segment: Segment | None
+    line_segments: list[Segment], wrapped_segment: Segment | None
 ) -> int | None:
     """
     Get the execution count of a line, None if the line isn't mapped.
 
-    This is the logic of LineCoverageStats in
-    <https://github.com/llvm/llvm-project/blob/3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp>.
+    This is the logic of the constructor of LineCoverageStats, see
+    <https://github.com/llvm/llvm-project/blob/3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp#L1456>.
     The wrapped segment is the last segment before the line.
     """
-    entries = [s for s in segments if s.has_count and s.is_region_entry]
-    is_wrapped = wrapped_segment is not None and wrapped_segment.has_count
-    starts_skipped = segments[0].is_region_entry and not segments[0].has_count
-    if not entries and (starts_skipped or not is_wrapped):
+    # Regions which start in this line.
+    region_starts = [
+        s
+        for s in line_segments
+        if not s.is_gap_region and s.has_count and s.is_region_entry
+    ]
+    start_of_skipped_region = (
+        bool(line_segments)
+        and not line_segments[0].has_count
+        and line_segments[0].is_region_entry
+    )
+
+    mapped = not start_of_skipped_region and (
+        (wrapped_segment is not None and wrapped_segment.has_count)
+        or bool(region_starts)
+    )
+    # If there is any starting segment at this line with a counter, it must be mapped.
+    mapped |= any(s.is_region_entry and s.has_count for s in line_segments)
+    if not mapped:
         return None
 
-    return max(
-        wrapped_segment.count if wrapped_segment is not None else 0,
-        *(s.count for s in entries if not s.is_gap_region),
-        0,  # To ensure we have at least two arguments to max.
-    )
+    # Pick the max count from the non-gap, region entry segments and the wrapped count.
+    execution_count = wrapped_segment.count if wrapped_segment is not None else 0
+    for segment in region_starts:
+        execution_count = max(execution_count, segment.count)
+    return execution_count
