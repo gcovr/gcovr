@@ -562,17 +562,19 @@ def _get_line_count(
         if not s.is_gap_region and s.has_count and s.is_region_entry
     ]
     start_of_skipped_region = (
-        bool(line_segments)
+        line_segments
         and not line_segments[0].has_count
         and line_segments[0].is_region_entry
     )
 
     mapped = not start_of_skipped_region and (
         (wrapped_segment is not None and wrapped_segment.has_count)
-        or bool(region_starts)
+        or region_starts
     )
     # If there is any starting segment at this line with a counter, it must be mapped.
-    mapped |= any(s.is_region_entry and s.has_count for s in line_segments)
+    mapped = mapped or any(
+        s.is_region_entry and s.has_count for s in line_segments
+    )
     if not mapped:
         return None
 
