@@ -29,6 +29,8 @@ Bug fixes and small improvements:
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
+- Read the branches of Cobertura reports from .NET tools like ``coverlet``,
+  which write ``branch="True"``. (:issue:`1360`)
 
 Documentation:
 
