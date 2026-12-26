@@ -151,7 +151,8 @@ def _insert_line_from_xml(
         )
         raise RuntimeError(msg) from None
 
-    is_branch = xml_line.get("branch") == "true"
+    # .NET tools (coverlet, dotnet-coverage) write "True"
+    is_branch = xml_line.get("branch", "").lower() == "true"
     branch_msg = xml_line.get("condition-coverage")
     linecov = filecov.insert_line_coverage(
         data_sources, merge_options, lineno=lineno, count=count, function_name=None

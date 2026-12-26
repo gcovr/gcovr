@@ -596,7 +596,9 @@ def test_html_injection_via_json(
     )
 
 
-def test_import_valid_cobertura_file(tmp_path: Path) -> None:
+# Coverlet and dotnet-coverage write "True" and "False"
+@pytest.mark.parametrize(("true", "false"), [("true", "false"), ("True", "False")])
+def test_import_valid_cobertura_file(tmp_path: Path, true: str, false: str) -> None:
     from gcovr.configuration import merge_options_and_set_defaults  # noqa: PLC0415
     from gcovr.formats import read_reports  # noqa: PLC0415
 
@@ -622,24 +624,24 @@ def test_import_valid_cobertura_file(tmp_path: Path) -> None:
         <class name="{testfile.name.replace(".", "_")}" filename="{testfile.name}" line-rate="0.9" branch-rate="0.75" complexity="0.0">
           <methods/>
           <lines>
-            <line number="3" hits="3" branch="false"/>
-            <line number="4" hits="3" branch="true" condition-coverage="100% (2/2)">
+            <line number="3" hits="3" branch="{false}"/>
+            <line number="4" hits="3" branch="{true}" condition-coverage="100% (2/2)">
               <conditions>
                 <condition number="0" type="jump" coverage="100%"/>
               </conditions>
             </line>
-            <line number="5" hits="2" branch="false"/>
-            <line number="7" hits="1" branch="false"/>
-            <line number="9" hits="3" branch="false"/>
-            <line number="12" hits="2" branch="false"/>
-            <line number="13" hits="2" branch="true" condition-coverage="50% (1/2)">
+            <line number="5" hits="2" branch="{false}"/>
+            <line number="7" hits="1" branch="{false}"/>
+            <line number="9" hits="3" branch="{false}"/>
+            <line number="12" hits="2" branch="{false}"/>
+            <line number="13" hits="2" branch="{true}" condition-coverage="50% (1/2)">
               <conditions>
                 <condition number="0" type="jump" coverage="50%"/>
               </conditions>
             </line>
-            <line number="14" hits="2" branch="false"/>
-            <line number="16" hits="0" branch="false"/>
-            <line number="18" hits="2" branch="false"/>
+            <line number="14" hits="2" branch="{false}"/>
+            <line number="16" hits="0" branch="{false}"/>
+            <line number="18" hits="2" branch="{false}"/>
           </lines>
         </class>
       </classes>
