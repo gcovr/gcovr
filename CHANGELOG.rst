@@ -27,6 +27,8 @@ Bug fixes and small improvements:
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
+- Fix the branch and the pull request number in the :option:`--coveralls` report
+  if it is created in GitHub Actions. (:issue:`1359`)
 
 Documentation:
 

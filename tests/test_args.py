@@ -17,9 +17,13 @@
 
 """Tests for arguments processing."""
 
+import json
 import logging
+import os
 import platform
 import re
+import shutil
+import subprocess  # nosec: B404
 import textwrap
 import typing
 from pathlib import Path
@@ -1081,3 +1085,54 @@ def test_coveralls_outside_git_work_tree(
     monkeypatch.delenv("GCOVR_TEST_SUITE_NO_GIT_COMMAND")
     gcovr_exec.gcovr("--root", ".", "--coveralls", "coveralls.json", cwd=tmp_path)
     assert (tmp_path / "coveralls.json").is_file()
+
+
+@pytest.mark.parametrize(
+    ("github_ref", "github_head_ref", "branch", "pull_request"),
+    [
+        ("refs/heads/fix/login", "", "fix/login", None),
+        ("refs/tags/v1.0", "", "v1.0", None),
+        ("refs/pull/12/merge", "fix/login", "fix/login", "12"),
+    ],
+)
+def test_coveralls_github_actions(
+    gcovr_exec: "GcovrExecFixture",
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    github_ref: str,
+    github_head_ref: str,
+    branch: str,
+    pull_request: str | None,
+) -> None:
+    """Test the branch and the pull request in the Coveralls report for GitHub Actions."""
+    for name in (
+        "GCOVR_TEST_SUITE",
+        "GCOVR_TEST_SUITE_NO_GIT_COMMAND",
+        "TRAVIS_JOB_ID",
+        "APPVEYOR_URL",
+        "JENKINS_URL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_REF", github_ref)
+    # This is an empty string if it isn't a pull request
+    monkeypatch.setenv("GITHUB_HEAD_REF", github_head_ref)
+
+    git = str(shutil.which("git"))
+    subprocess.run([git, "init"], cwd=tmp_path, check=True)  # nosec: B603  # noqa: S603
+    subprocess.run(  # nosec: B603  # noqa: S603
+        [git, "commit", "--allow-empty", "--message", "Test"],
+        cwd=tmp_path,
+        env=os.environ
+        | {
+            f"GIT_{role}_{key}": "test@example.com"
+            for role in ("AUTHOR", "COMMITTER")
+            for key in ("NAME", "EMAIL")
+        },
+        check=True,
+    )
+    gcovr_exec.gcovr("--root", ".", "--coveralls", "coveralls.json", cwd=tmp_path)
+
+    data = json.loads((tmp_path / "coveralls.json").read_text(encoding="utf-8"))
+    assert data["git"]["branch"] == branch
+    assert data.get("service_pull_request") == pull_request
