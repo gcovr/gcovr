@@ -389,6 +389,26 @@ class CoverageContainer:
             else:
                 value.merge_lines(options)
 
+    def _expand_root(self, dirname: Path) -> None:
+        """Raise the root to the common ancestor, keeping existing subtrees."""
+        # Compare like pathlib does on Windows, where drives and UNC shares ignore case.
+        if self.dirname.anchor.lower() != dirname.anchor.lower():
+            return
+        # For Windows: Files from other drives stay directly on the root.
+        keys_to_move = [key for key in self.data if key.is_relative_to(self.dirname)]
+        while not dirname.is_relative_to(self.dirname):
+            if keys_to_move:
+                child = CoverageContainer(self.dirname, self)
+                for key in keys_to_move:
+                    item = self.data.pop(key)
+                    if isinstance(item, CoverageContainer):
+                        item.parent = child
+                    child[key] = item
+                self[child.dirname] = child
+                # The next level only needs to move the new child.
+                keys_to_move = [child.dirname]
+            self.dirname = self.dirname.parent
+
     def merge(self, other: CoverageContainer, options: MergeOptions) -> None:
         """
         Merge CoverageContainer information.
@@ -397,6 +417,10 @@ class CoverageContainer:
         """
         self._stats = None
         other._stats = None  # pylint: disable=protected-access
+        # Parallel workers may have included files outside the original root.
+        if self.dirname != other.dirname:
+            self._expand_root(other.dirname)
+            other._expand_root(self.dirname)
         # Set parent of items before merging them
         for item in other.values():
             if isinstance(item, CoverageContainer):
@@ -409,7 +433,11 @@ class CoverageContainer:
         """Add a file coverage item."""
         self._stats = None
         dirname = filecov.filename.parent
-        if dirname == self.dirname:
+        if self.parent is None and not dirname.is_relative_to(self.dirname):
+            self._expand_root(dirname)
+        # The file is directly in this directory, or it is outside the root and the root
+        # couldn't be expanded (e.g. other drive on Windows).
+        if dirname == self.dirname or not dirname.is_relative_to(self.dirname):
             key = filecov.filename
             if key in self.data:
                 value = self.data[key]

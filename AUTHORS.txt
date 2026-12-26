@@ -5,6 +5,7 @@
 
 The following developers contributed to gcovr (ordered alphabetically):
 
+    Akshat Bhaskar,
     alex43dm,
     Andrew Stone,
     Antonio Quarta,
