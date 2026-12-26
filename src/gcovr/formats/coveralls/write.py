@@ -101,15 +101,14 @@ def write_report(
         json_dict["service_job_id"] = os.environ.get("GITHUB_WORKFLOW", "")
         json_dict["service_number"] = os.environ.get("GITHUB_RUN_ID", "")
         current_commit = os.environ.get("GITHUB_SHA", "")
-        if os.environ.get("GITHUB_HEAD_REF") is not None:
-            current_pull_request = re.sub(
-                r"^refs/pull/(\d+)/merge$", r"\1", os.environ.get("GITHUB_HEAD_REF", "")
-            )
-            current_branch = os.environ.get("GITHUB_REF", "")
+        github_ref = os.environ.get("GITHUB_REF", "")
+        pull_request_match = re.match(r"refs/pull/(\d+)/", github_ref)
+        if pull_request_match is not None:
+            current_pull_request = pull_request_match.group(1)
+            current_branch = os.environ.get("GITHUB_HEAD_REF", "")
         else:
-            current_branch = re.sub(
-                r"^refs/heads/", "", os.environ.get("GITHUB_REF", "")
-            )
+            # GITHUB_HEAD_REF is set but empty if it isn't a pull request
+            current_branch = re.sub(r"^refs/(?:heads|tags)/", "", github_ref)
 
     if current_pull_request is not None:
         json_dict["service_pull_request"] = current_pull_request
