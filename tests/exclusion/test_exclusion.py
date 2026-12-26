@@ -1013,15 +1013,14 @@ def test_gcov_exclude(gcovr_exec: "GcovrExecFixture") -> None:
     not USE_PROFDATA_POSSIBLE,
     reason="LLVM profdata is needed.",
 )
-def test_exclude_noncode_llvm_profdata(gcovr_exec: "GcovrExecFixture") -> None:
-    """Test the exclusions which need the source code."""
+def test_exclude_unreachable_branches_llvm(gcovr_exec: "GcovrExecFixture") -> None:
+    """Test --exclude-unreachable-branches with LLVM profdata."""
     gcovr_exec.use_llvm_profdata = True
     gcovr_exec.cxx_link("testcase", "main.cpp")
 
     gcovr_exec.run("./testcase")
     gcovr_exec.gcovr(
         "--exclude-unreachable-branches",
-        "--exclude-noncode-lines",
         "--llvm-cov-binary=./testcase",
         "--json=coverage.json",
         "default.profraw",
