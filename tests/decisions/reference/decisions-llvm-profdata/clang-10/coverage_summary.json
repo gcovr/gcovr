@@ -5,8 +5,8 @@
         {
             "filename": "main.cpp",
             "line_total": 200,
-            "line_covered": 117,
-            "line_percent": 58.5,
+            "line_covered": 143,
+            "line_percent": 71.5,
             "function_total": 33,
             "function_covered": 33,
             "function_percent": 100.0,
@@ -20,8 +20,8 @@
         {
             "filename": "switch_test.cpp",
             "line_total": 3,
-            "line_covered": 2,
-            "line_percent": 66.7,
+            "line_covered": 3,
+            "line_percent": 100.0,
             "function_total": 2,
             "function_covered": 2,
             "function_percent": 100.0,
@@ -35,8 +35,8 @@
         {
             "filename": "switch_test.h",
             "line_total": 7,
-            "line_covered": 2,
-            "line_percent": 28.6,
+            "line_covered": 3,
+            "line_percent": 42.9,
             "function_total": 1,
             "function_covered": 1,
             "function_percent": 100.0,
@@ -49,8 +49,8 @@
         }
     ],
     "line_total": 210,
-    "line_covered": 121,
-    "line_percent": 57.6,
+    "line_covered": 149,
+    "line_percent": 71.0,
     "function_total": 36,
     "function_covered": 36,
     "function_percent": 100.0,

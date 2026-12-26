@@ -322,12 +322,17 @@ def read_json_files(
                 segments_by_line[segment.line] = list[Segment]()
             segments_by_line[segment.line].append(segment)
 
+        wrapped_segment: Segment | None = None
         for lineno, segments in segments_by_line.items():
+            count = _get_line_count(segments, wrapped_segment)
+            wrapped_segment = segments[-1]
+            if count is None:
+                continue
             filecov.insert_line_coverage(
                 data_source,
                 merge_options,
                 lineno=lineno,
-                count=max(segment.count for segment in segments),
+                count=count,
                 function_name=None,
                 block_ids=None,
                 md5=None,
@@ -538,3 +543,41 @@ class FunctionRegion:
     """Identifier for the expanded file, if applicable."""
     kind: RegionKind
     """Type of region (e.g., code, gap, etc.)."""
+
+
+def _get_line_count(
+    line_segments: list[Segment], wrapped_segment: Segment | None
+) -> int | None:
+    """
+    Get the execution count of a line, None if the line isn't mapped.
+
+    This is the logic of the constructor of LineCoverageStats, see
+    <https://github.com/llvm/llvm-project/blob/3b5b5c1ec4a3095ab096dd780e84d7ab81f3d7ff/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp#L1456>.
+    The wrapped segment is the last segment before the line.
+    """
+    # Regions which start in this line.
+    region_starts = [
+        s
+        for s in line_segments
+        if not s.is_gap_region and s.has_count and s.is_region_entry
+    ]
+    start_of_skipped_region = (
+        bool(line_segments)
+        and not line_segments[0].has_count
+        and line_segments[0].is_region_entry
+    )
+
+    mapped = not start_of_skipped_region and (
+        (wrapped_segment is not None and wrapped_segment.has_count)
+        or bool(region_starts)
+    )
+    # If there is any starting segment at this line with a counter, it must be mapped.
+    mapped |= any(s.is_region_entry and s.has_count for s in line_segments)
+    if not mapped:
+        return None
+
+    # Pick the max count from the non-gap, region entry segments and the wrapped count.
+    execution_count = wrapped_segment.count if wrapped_segment is not None else 0
+    for segment in region_starts:
+        execution_count = max(execution_count, segment.count)
+    return execution_count

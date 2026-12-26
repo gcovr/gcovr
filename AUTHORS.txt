@@ -29,6 +29,7 @@ The following developers contributed to gcovr (ordered alphabetically):
     Frank Ullrich,
     Frank Wiles,
     Fredrik Hoxell,
+    Gerard Louis Recinto,
     Glenn Töws,
     Grégoire Roussel,
     goriy,
