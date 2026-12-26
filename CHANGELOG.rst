@@ -25,7 +25,7 @@ Bug fixes and small improvements:
 - Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
   or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
-  by a filter, a regression in 8.9. (:issue:`1347`, :issue:`1348`)
+  by a filter, a regression in 8.9. (:issue:`1348`)
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
@@ -41,6 +41,7 @@ Internal changes:
 
 Known bugs:
 
+- :ref:`fix_1348`
 - :ref:`fix_1354`
 
 New features and notable changes:
