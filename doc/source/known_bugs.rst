@@ -27,6 +27,47 @@ only the first ``<source>`` element is used. The filenames of classes in other
 source directories are resolved relative to the first source directory, so the
 files are reported with a wrong path.
 
+.. _fix_1348:
+
+Unhandled ``ValueError`` when a source outside root is added
+------------------------------------------------------------
+
+.. list-table::
+
+   * - Introduced
+     - :ref:`release_8_9`
+
+   * - Fixed
+     - :ref:`next_release`, :issue:`1348`
+
+When adding a source file outside root to the data model an unhandled exception
+occurs:
+
+.. code-block::
+  :caption: Traceback of exception
+
+    File "/home/runner/.local/lib/python3.14/site-packages/gcovr/formats/gcov/workers.py", line 93, in worker
+      work(*args, **kwargs)
+      ~~~~^^^^^^^^^^^^^^^^^
+    File "/home/runner/.local/lib/python3.14/site-packages/gcovr/formats/gcov/read.py", line 568, in process_datafile
+      done = run_gcov_and_process_files(
+          abs_filename,
+      ...<3 lines>...
+          cwd=wd,
+      )
+    File "/home/runner/.local/lib/python3.14/site-packages/gcovr/formats/gcov/read.py", line 1002, in run_gcov_and_process_files
+      process_gcov_json_data(gcov_filename, covdata, options)
+      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/runner/.local/lib/python3.14/site-packages/gcovr/formats/gcov/read.py", line 265, in process_gcov_json_data
+      covdata.insert_file_coverage(filecov, merge_options)
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/runner/.local/lib/python3.14/site-packages/gcovr/data_model/container.py", line 423, in insert_file_coverage
+      covdata_dirname = self.dirname / dirname.relative_to(self.dirname).parts[0]
+                                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/pathlib/__init__.py", line 489, in relative_to
+      raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+  ValueError: '/home/runner/work/project/src' is not in the subpath of '/home/runner/work/project/_test'
+
 .. _fix_1342:
 
 Relative filters for ``--gcov-filter`` only work with cwd as root
