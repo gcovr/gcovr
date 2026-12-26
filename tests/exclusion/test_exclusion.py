@@ -15,7 +15,6 @@
 #
 # ****************************************************************************
 
-import json
 import re
 import typing
 
@@ -194,15 +193,18 @@ def test_exclude_line_custom(gcovr_exec: "GcovrExecFixture") -> None:
 PARAMETERS = [
     (
         "",
+        "gcov",
         [],
     ),
     (
         "all",
+        "gcov",
         [
             "--exclude-branches-by-pattern",
             ".*",
         ],
     ),
+    *([("llvm", "llvm", [])] if USE_PROFDATA_POSSIBLE else []),
 ]
 
 
@@ -220,12 +222,15 @@ PARAMETERS = [
 @pytest.mark.sonarqube
 @pytest.mark.txt
 @pytest.mark.parametrize(
-    ("_test_id", "options"),
+    ("_test_id", "input_format", "options"),
     PARAMETERS,
     ids=[p[0] for p in PARAMETERS],
 )
 def test_exclude_line_branch(
-    gcovr_exec: "GcovrExecFixture", _test_id: str, options: list[str]
+    gcovr_exec: "GcovrExecFixture",
+    _test_id: str,
+    input_format: str,
+    options: list[str],
 ) -> None:
     """
     Test for --exclude-unreachable-branches option.
@@ -233,6 +238,7 @@ def test_exclude_line_branch(
     The test attempts to test both GCOV/LCOV exclusion markers
     and auto-detection of compiler-generated code.
     """
+    gcovr_exec.use_llvm_profdata = input_format == "llvm"
     gcovr_exec.cxx_link(
         "testcase",
         "main.cpp",
@@ -241,25 +247,34 @@ def test_exclude_line_branch(
     )
 
     cwd = gcovr_exec.output_dir.parent
+    llvm_options = (
+        [f"--llvm-cov-binary={gcovr_exec.output_dir / 'testcase'}"]
+        if gcovr_exec.use_llvm_profdata
+        else []
+    )
 
     gcovr_exec.run("./testcase")
     gcovr_exec.gcovr(
         "--exclude-unreachable-branches",
         "--keep-intermediate-files",
+        *llvm_options,
         *options,
         "--json-pretty",
         "--json",
         gcovr_exec.output_dir / "coverage.json",
         gcovr_exec.output_dir,
         cwd=cwd,
+        use_main=not gcovr_exec.use_llvm_profdata,
     )
     gcovr_exec.gcovr(
         "--exclude-unreachable-branches",
+        *llvm_options,
         "--json-summary-pretty",
         "--json-summary",
         gcovr_exec.output_dir / "coverage_summary.json",
         gcovr_exec.output_dir,
         cwd=cwd,
+        use_main=not gcovr_exec.use_llvm_profdata,
     )
     gcovr_exec.compare_json()
 
@@ -1007,30 +1022,3 @@ def test_gcov_exclude(gcovr_exec: "GcovrExecFixture") -> None:
         not in gcovr_exec.err
     )
     gcovr_exec.compare_json()
-
-
-@pytest.mark.skipif(
-    not USE_PROFDATA_POSSIBLE,
-    reason="LLVM profdata is needed.",
-)
-def test_exclude_unreachable_branches_llvm(gcovr_exec: "GcovrExecFixture") -> None:
-    """Test --exclude-unreachable-branches with LLVM profdata."""
-    gcovr_exec.use_llvm_profdata = True
-    gcovr_exec.cxx_link("testcase", "main.cpp")
-
-    gcovr_exec.run("./testcase")
-    gcovr_exec.gcovr(
-        "--exclude-unreachable-branches",
-        "--llvm-cov-binary=./testcase",
-        "--json=coverage.json",
-        "default.profraw",
-        use_main=False,
-    )
-    report = json.loads(
-        (gcovr_exec.output_dir / "coverage.json").read_text(encoding="utf-8")
-    )
-    # Branches are only exported since clang 12
-    expected_lines = [3, 4] if gcovr_exec.cc_version() >= 12 else []  # noqa: PLR2004
-    assert [
-        line["line_number"] for line in report["files"][0]["lines"] if line["branches"]
-    ] == expected_lines
