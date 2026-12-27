@@ -110,7 +110,7 @@ def write_report(
             current_pull_request = pull_request_match.group(1)
         # GITHUB_HEAD_REF is set but empty if it isn't a pull request
         current_branch = os.environ.get("GITHUB_HEAD_REF") or os.environ.get(
-            "GITHUB_REF_NAME", ""
+            "GITHUB_REF_NAME"
         )
 
     if current_pull_request is not None:
@@ -141,7 +141,7 @@ def write_report(
 
     # git exits with 128 outside of a work tree
     if git and "true" in run_git_cmd("rev-parse", "--is-inside-work-tree", check=False):
-        if current_branch is None:
+        if not current_branch:
             current_branch = run_git_cmd("rev-parse", "--abbrev-ref", "HEAD")
         if current_commit is None:
             current_commit = run_git_log_cmd("%H")
