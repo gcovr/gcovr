@@ -1088,11 +1088,11 @@ def test_coveralls_outside_git_work_tree(
 
 
 @pytest.mark.parametrize(
-    ("github_ref", "github_head_ref", "branch", "pull_request"),
+    ("github_ref", "github_ref_name", "github_head_ref", "branch", "pull_request"),
     [
-        ("refs/heads/fix/login", "", "fix/login", None),
-        ("refs/tags/v1.0", "", "v1.0", None),
-        ("refs/pull/12/merge", "fix/login", "fix/login", "12"),
+        ("refs/heads/fix/login", "fix/login", "", "fix/login", None),
+        ("refs/tags/v1.0", "v1.0", "", "v1.0", None),
+        ("refs/pull/12/merge", "12/merge", "fix/login", "fix/login", "12"),
     ],
 )
 def test_coveralls_github_actions(
@@ -1100,6 +1100,7 @@ def test_coveralls_github_actions(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     github_ref: str,
+    github_ref_name: str,
     github_head_ref: str,
     branch: str,
     pull_request: str | None,
@@ -1115,6 +1116,7 @@ def test_coveralls_github_actions(
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_REF", github_ref)
+    monkeypatch.setenv("GITHUB_REF_NAME", github_ref_name)
     # This is an empty string if it isn't a pull request
     monkeypatch.setenv("GITHUB_HEAD_REF", github_head_ref)
 
