@@ -44,16 +44,17 @@ def read_report(options: Options) -> CoverageContainer:
         datafiles = list[Path]()
 
         for tracefile_glob in options.json_tracefile:
-            tracefiles = [normpath(p) for p in expand_tracefiles(tracefile_glob)]
+            pattern, tracefiles = expand_tracefiles(tracefile_glob)
             if not tracefiles:
                 msg = (
-                    f"Bad --json-add-tracefile={tracefile_glob} option.\n"
+                    f"Bad --json-add-tracefile={pattern} option.\n"
                     "\tThe specified file does not exist."
                 )
                 raise RuntimeError(msg)
 
             # Do not use a set to keep the order
-            for tracefile in tracefiles:
+            for match in tracefiles:
+                tracefile = normpath(match)
                 if tracefile not in datafiles:
                     datafiles.append(tracefile)
 

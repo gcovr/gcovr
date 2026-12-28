@@ -41,7 +41,6 @@ from .options import (
     NonEmptyFilterOption,
     Options,
     OutputOrDefault,
-    TracefilePattern,
     check_input_file,
     check_percentage,
     relative_path,
@@ -259,7 +258,7 @@ def _get_value_from_config_entry(
         if cfg_entry.filename is None:
             msg = "Conversion function must derive base directory from filename"
             raise AssertionError(msg)
-        value = TracefilePattern(cfg_entry.value, cfg_entry.filename.parent)
+        value = (cfg_entry.filename.parent, cfg_entry.value)
     else:
         value = cfg_entry.value
 

@@ -45,7 +45,7 @@ def read_report(options: Options) -> CoverageContainer:
     datafiles = list[Path]()
 
     for tracefile_glob in options.cobertura_tracefile:
-        tracefiles = expand_tracefiles(tracefile_glob)
+        _, tracefiles = expand_tracefiles(tracefile_glob)
         if not tracefiles:
             msg = (
                 "Bad --cobertura-add-tracefile option.\n"
