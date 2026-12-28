@@ -109,7 +109,9 @@ jobs:
         id: changed-files
         with:
           separator: ","
-          files_ignore: "**/reference/**"
+          files_ignore: |-
+            **/reference/**
+            **/package-lock.json
       - name: Run spellchecker
         run: |
           # Run spellchecker with changed files
