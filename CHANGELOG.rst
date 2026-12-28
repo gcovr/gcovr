@@ -32,6 +32,8 @@ Bug fixes and small improvements:
 - Fix the branch, the pull request number and the job ID in the
   :option:`--coveralls` report if it is created in GitHub Actions, and add the
   run attempt. (:issue:`1359`)
+- Read the branches of Cobertura reports from .NET tools like ``coverlet``,
+  which write ``branch="True"``. (:issue:`1360`)
 
 Documentation:
 
