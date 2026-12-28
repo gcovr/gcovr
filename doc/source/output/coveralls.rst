@@ -50,11 +50,13 @@ If running in a CI additional variables are used:
 
 - In GitHub Actions:
 
-  - GITHUB_WORKFLOW
+  - GITHUB_JOB
   - GITHUB_RUN_ID
+  - GITHUB_RUN_ATTEMPT (if available)
   - GITHUB_SHA
   - GITHUB_HEAD_REF (if available)
   - GITHUB_REF
+  - GITHUB_REF_NAME
 
 The Coveralls JSON format is documented at
 `<https://docs.coveralls.io/api-introduction>`_.
