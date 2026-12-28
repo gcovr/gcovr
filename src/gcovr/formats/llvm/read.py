@@ -567,11 +567,12 @@ def _get_line_count(
         and line_segments[0].is_region_entry
     )
 
-    mapped = not start_of_skipped_region and (
+    # The bool is needed since region_starts is a list, and list |= bool is a TypeError.
+    mapped = not start_of_skipped_region and bool(
         (wrapped_segment is not None and wrapped_segment.has_count) or region_starts
     )
     # If there is any starting segment at this line with a counter, it must be mapped.
-    mapped = mapped or any(s.is_region_entry and s.has_count for s in line_segments)
+    mapped |= any(s.is_region_entry and s.has_count for s in line_segments)
     if not mapped:
         return None
 
