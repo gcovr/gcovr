@@ -36,13 +36,13 @@
                 },
                 {
                     "line_number": 15,
-                    "count": 10,
+                    "count": 1,
                     "branches": [],
                     "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9"
                 },
                 {
                     "line_number": 18,
-                    "count": 0,
+                    "count": 10,
                     "branches": [],
                     "gcovr/md5": "cbb184dd8e05c9709e5dcaedaa0495cf"
                 },
@@ -78,13 +78,13 @@
                 },
                 {
                     "line_number": 30,
-                    "count": 4,
+                    "count": 0,
                     "branches": [],
                     "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9"
                 },
                 {
                     "line_number": 33,
-                    "count": 0,
+                    "count": 4,
                     "branches": [],
                     "gcovr/md5": "cbb184dd8e05c9709e5dcaedaa0495cf"
                 },
@@ -96,7 +96,7 @@
                 },
                 {
                     "line_number": 54,
-                    "count": 0,
+                    "count": 1,
                     "branches": [],
                     "gcovr/md5": "cbb184dd8e05c9709e5dcaedaa0495cf"
                 }
