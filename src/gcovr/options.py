@@ -88,12 +88,12 @@ def expand_tracefiles(
     if isinstance(value, tuple):
         # The config directory is literal, even if its name contains glob syntax.
         basedir, pattern = value
+        matches = basedir.glob(pattern)
+        pattern = str(basedir) + os.path.sep + pattern
     else:
-        basedir, pattern = Path(), str(value)
-    matches = glob(pattern, root_dir=basedir, recursive=True)  # noqa: PTH207
-    return str(basedir / pattern), [
-        normpath(basedir / match) for match in sorted(matches)
-    ]
+        pattern = value
+        matches = [Path(match) for match in glob(value, recursive=True)]  # noqa: PTH207
+    return pattern, [normpath(match) for match in matches]
 
 
 class FilterOption:
