@@ -45,10 +45,10 @@ def read_report(options: Options) -> CoverageContainer:
     datafiles = list[Path]()
 
     for tracefile_glob in options.cobertura_tracefile:
-        _, tracefiles = expand_tracefiles(tracefile_glob)
+        pattern, tracefiles = expand_tracefiles(tracefile_glob)
         if not tracefiles:
             msg = (
-                "Bad --cobertura-add-tracefile option.\n"
+                f"Bad --cobertura-add-tracefile={pattern} option.\n"
                 "\tThe specified file does not exist."
             )
             raise RuntimeError(msg)
