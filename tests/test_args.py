@@ -775,15 +775,16 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
 
 
 def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
+    pattern = "/*.FileDoesNotExist.*"
     gcovr_exec.gcovr(
         "--cobertura-add-tracefile",
-        "/*.FileDoesNotExist.*",
+        pattern,
         exitcode_ok=64,
     )
     gcovr_exec.check_log(
         (
             logging.ERROR,
-            "Bad --cobertura-add-tracefile option.\n\tThe specified file does not exist.",
+            f"Bad --cobertura-add-tracefile={Path(pattern)} option.\n\tThe specified file does not exist.",
         ),
         compare="contains",
     )
