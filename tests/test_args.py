@@ -660,7 +660,7 @@ def test_import_valid_cobertura_file(tmp_path: Path, true: str, false: str) -> N
     opts = merge_options_and_set_defaults(
         [
             {
-                "cobertura_tracefile": [tempfile],
+                "cobertura_tracefile": [str(tempfile)],
                 "include_filter": [AlwaysMatchFilter()],
                 "root": tmp_path,
             }
@@ -753,7 +753,7 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
     opts = merge_options_and_set_defaults(
         [
             {
-                "cobertura_tracefile": [tempfile],
+                "cobertura_tracefile": [str(tempfile)],
                 "include_filter": [AlwaysMatchFilter()],
                 "root": tmp_path,
             }

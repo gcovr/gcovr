@@ -88,7 +88,7 @@ def expand_tracefiles(
     if isinstance(value, tuple):
         # The config directory is literal, even if its name contains glob syntax.
         basedir, pattern = value
-        matches = basedir.glob(pattern)
+        matches = list(basedir.glob(pattern))
         pattern = str(basedir) + os.path.sep + pattern
     else:
         pattern = value
