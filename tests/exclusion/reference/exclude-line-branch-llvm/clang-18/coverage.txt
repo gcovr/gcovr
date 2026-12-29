@@ -5,8 +5,8 @@ Directory: .
 File                                         Lines     Exec  Cover   Missing
 ------------------------------------------------------------------------------
 exclude-line-branch-llvm/bar.cpp                 1        0     0%   19
-exclude-line-branch-llvm/foo.cpp                10        7    70%   12,19,22
-exclude-line-branch-llvm/main.cpp               12       11    91%   33
+exclude-line-branch-llvm/foo.cpp                 7        6    85%   11
+exclude-line-branch-llvm/main.cpp               10        9    90%   30
 ------------------------------------------------------------------------------
-TOTAL                                           23       18    78%
+TOTAL                                           18       15    83%
 ------------------------------------------------------------------------------

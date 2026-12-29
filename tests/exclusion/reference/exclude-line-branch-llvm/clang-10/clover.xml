@@ -20,9 +20,9 @@
         <line num="3" type="stmt" count="5"/>
         <line num="7" type="stmt" count="2"/>
         <line num="9" type="stmt" count="2"/>
-        <line num="11" type="stmt" count="2"/>
+        <line num="11" type="stmt" count="0"/>
         <line num="21" type="stmt" count="1"/>
-        <line num="22" type="stmt" count="0"/>
+        <line num="22" type="stmt" count="1"/>
       </file>
       <file name="main.cpp" path="exclude-line-branch-llvm/main.cpp">
         <metrics complexity="0" elements="9" coveredelements="8" conditionals="0" coveredconditionals="0" statements="9" coveredstatements="8" methods="0" coveredmethods="0" classes="1"/>
@@ -33,11 +33,11 @@
         <line num="13" type="stmt" count="1"/>
         <line num="19" type="stmt" count="1"/>
         <line num="20" type="stmt" count="6"/>
-        <line num="22" type="stmt" count="1"/>
+        <line num="22" type="stmt" count="5"/>
         <line num="24" type="stmt" count="1"/>
-        <line num="30" type="stmt" count="1"/>
+        <line num="30" type="stmt" count="0"/>
         <line num="32" type="stmt" count="1"/>
-        <line num="33" type="stmt" count="0"/>
+        <line num="33" type="stmt" count="1"/>
       </file>
     </package>
   </project>
