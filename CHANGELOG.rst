@@ -36,6 +36,9 @@ Bug fixes and small improvements:
   run attempt. (:issue:`1359`)
 - Read the branches of Cobertura reports from .NET tools like ``coverlet``,
   which write ``branch="True"``. (:issue:`1360`)
+- Fix crash of :option:`--exclude-unreachable-branches` and
+  :option:`--exclude-noncode-lines` if :option:`--llvm-profdata-executable`
+  is used. (:issue:`1358`)
 
 Documentation:
 

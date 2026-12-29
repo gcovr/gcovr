@@ -245,8 +245,6 @@ def process_gcov_json_data(
             options.trace_include_filter,
             options.trace_exclude_filter,
         )
-        if activate_trace_logging:
-            LOGGER.trace("Apply exclusions for %s", filecov.filename)
         apply_all_exclusions(
             filecov,
             lines=source_lines,
@@ -320,8 +318,6 @@ def process_gcov_text_data(
         use_existing_files=options.gcov_use_existing_files,
     )
 
-    if activate_trace_logging:
-        LOGGER.trace("Apply exclusions for %s", fname)
     apply_all_exclusions(
         filecov,
         lines=source_lines,

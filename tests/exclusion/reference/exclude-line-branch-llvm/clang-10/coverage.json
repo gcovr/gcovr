@@ -1,0 +1,242 @@
+{
+    "gcovr/format_version": "0.15",
+    "files": [
+        {
+            "file": "exclude-line-branch-llvm/bar.cpp",
+            "lines": [
+                {
+                    "line_number": 14,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "3c9c1937d90004711fa6cda5e218dc87",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 15,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "81fff94209b659e33b1459a477e1e747",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 17,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 18,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "c26ba559a5f34d46a49fafed87946fb7",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 19,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "205490e389e7a37a48abc32a5303ab7f"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z3bari",
+                    "lineno": 14,
+                    "execution_count": 0,
+                    "blocks_percent": 0.0,
+                    "pos": [
+                        "14:20",
+                        "19:2"
+                    ],
+                    "gcovr/excluded": true
+                }
+            ]
+        },
+        {
+            "file": "exclude-line-branch-llvm/foo.cpp",
+            "lines": [
+                {
+                    "line_number": 2,
+                    "count": 5,
+                    "branches": [],
+                    "gcovr/md5": "bb4aae5e443f387349849f9a5a813e31"
+                },
+                {
+                    "line_number": 3,
+                    "count": 5,
+                    "branches": [],
+                    "gcovr/md5": "69d7cb531f90045147347c360a0d81d2"
+                },
+                {
+                    "line_number": 5,
+                    "count": 3,
+                    "branches": [],
+                    "gcovr/md5": "7418c3752af701f88bc8f790f4793a6d",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 7,
+                    "count": 2,
+                    "branches": [],
+                    "gcovr/md5": "189a346e59b4b9eb1653c629e9e00396"
+                },
+                {
+                    "line_number": 9,
+                    "count": 2,
+                    "branches": [],
+                    "gcovr/md5": "d4dfe4cbc7a957b4db133508a4597ed6"
+                },
+                {
+                    "line_number": 11,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9"
+                },
+                {
+                    "line_number": 14,
+                    "count": 2,
+                    "branches": [],
+                    "gcovr/md5": "1d470a2a37dd4a537d80ee9c575b61a2",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 16,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "b18752f044690130643d37bc530cd788",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 18,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 21,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "c26ba559a5f34d46a49fafed87946fb7"
+                },
+                {
+                    "line_number": 22,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "cbb184dd8e05c9709e5dcaedaa0495cf"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_Z3fooi",
+                    "lineno": 2,
+                    "execution_count": 5,
+                    "blocks_percent": 82.9,
+                    "pos": [
+                        "2:20",
+                        "22:2"
+                    ]
+                }
+            ]
+        },
+        {
+            "file": "exclude-line-branch-llvm/main.cpp",
+            "lines": [
+                {
+                    "line_number": 11,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "5efee26ba06711f9395b3c3bc7a9d94a"
+                },
+                {
+                    "line_number": 13,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "a20b7177cd45e825b1ba777bd4a25133"
+                },
+                {
+                    "line_number": 19,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "2a787a1309f19379bb0e3d8434d2a18d"
+                },
+                {
+                    "line_number": 20,
+                    "count": 6,
+                    "branches": [],
+                    "gcovr/md5": "3aac4e3adb4400cb9a56145130946d99"
+                },
+                {
+                    "line_number": 22,
+                    "count": 5,
+                    "branches": [],
+                    "gcovr/md5": "7eefb90de6682989ef933bcadcbb7de9"
+                },
+                {
+                    "line_number": 24,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "b16fb59d5cdd7aa8c6bfd3edb84974c7"
+                },
+                {
+                    "line_number": 26,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "f619ca2743f98bae7db1d75919cfc0bc",
+                    "gcovr/excluded": true
+                },
+                {
+                    "line_number": 30,
+                    "count": 0,
+                    "branches": [],
+                    "gcovr/md5": "a90dacea889bc9c99fe5a3b7b5d65d25"
+                },
+                {
+                    "line_number": 32,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "c26ba559a5f34d46a49fafed87946fb7"
+                },
+                {
+                    "line_number": 33,
+                    "count": 1,
+                    "branches": [],
+                    "gcovr/md5": "9e7ce02d034587718cd3b6c29d789ef0"
+                }
+            ],
+            "functions": [
+                {
+                    "name": "_ZN3BarC2Ev",
+                    "lineno": 11,
+                    "execution_count": 1,
+                    "blocks_percent": 100.0,
+                    "pos": [
+                        "11:5",
+                        "11:7"
+                    ]
+                },
+                {
+                    "name": "_ZN3BarD2Ev",
+                    "lineno": 13,
+                    "execution_count": 1,
+                    "blocks_percent": 100.0,
+                    "pos": [
+                        "13:5",
+                        "13:7"
+                    ]
+                },
+                {
+                    "name": "main",
+                    "lineno": 19,
+                    "execution_count": 1,
+                    "blocks_percent": 87.5,
+                    "pos": [
+                        "19:34",
+                        "32:11"
+                    ]
+                }
+            ]
+        }
+    ]
+}

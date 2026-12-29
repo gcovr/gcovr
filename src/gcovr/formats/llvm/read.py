@@ -132,19 +132,6 @@ def read_report(options: Options) -> CoverageContainer:
             filecov.filename,
             max(linecov_collection.lineno for linecov_collection in filecov.lines()),
         )
-        activate_trace_logging = not is_file_excluded(
-            "trace",
-            filecov.filename,
-            options.trace_include_filter,
-            options.trace_exclude_filter,
-        )
-        if activate_trace_logging:
-            LOGGER.trace("Apply exclusions for %s", filecov.filename)
-        apply_all_exclusions(
-            filecov,
-            lines=source_lines,
-            options=get_exclusion_options_from_options(options),
-        )
         for linecov_collection in filecov.lines():
             linecov_collection.md5 = get_md5_hexdigest(
                 source_lines[linecov_collection.lineno - 1].encode("UTF-8")
@@ -278,18 +265,20 @@ def read_json(
         read_json_functions(data_source, data, options, merge_options, covdata)
 
     for filecov in sorted(covdata.filecov(recurse=True)):
-        activate_trace_logging = not is_file_excluded(
-            "trace",
-            filecov.filename,
-            options.trace_include_filter,
-            options.trace_exclude_filter,
-        )
-        if activate_trace_logging:
-            LOGGER.trace("Apply exclusions for %s", filecov.filename)
         apply_all_exclusions(
             filecov,
-            lines=[],
+            lines=read_source_file(
+                options.source_encoding,
+                filecov.filename,
+                max((linecov.lineno for linecov in filecov.lines()), default=1),
+            ),
             options=get_exclusion_options_from_options(options),
+            activate_trace_logging=not is_file_excluded(
+                "trace",
+                filecov.filename,
+                options.trace_include_filter,
+                options.trace_exclude_filter,
+            ),
         )
 
     return covdata

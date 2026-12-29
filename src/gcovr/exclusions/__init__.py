@@ -94,13 +94,16 @@ def apply_all_exclusions(
     *,
     lines: list[str],
     options: ExclusionOptions,
-    activate_trace_logging: bool = False,
+    activate_trace_logging: bool,
 ) -> None:
     """
     Apply all available exclusion mechanisms, if they are enabled by the options.
 
     Modifies the FileCoverage in place.
     """
+    if activate_trace_logging:
+        LOGGER.trace("Apply exclusions for %s", filecov.filename)
+
     if options.exclude_internal_functions:
         remove_internal_functions(
             filecov, activate_trace_logging=activate_trace_logging

@@ -339,6 +339,7 @@ def test_gcov_8(capsys: pytest.CaptureFixture[str], source_filename: str) -> Non
                 source_filename, False
             ),
         ),
+        activate_trace_logging=False,
     )
 
     out, err = capsys.readouterr()
@@ -588,6 +589,7 @@ def test_branch_exclusion(flags: str) -> None:
             exclude_throw_branches=("exclude_throw_branches" in flags),
             exclude_unreachable_branches=("exclude_unreachable_branches" in flags),
         ),
+        activate_trace_logging=False,
     )
 
     covered_branches = {
@@ -1070,6 +1072,7 @@ def test_function_exclusion(flags: str) -> None:
         options=ExclusionOptions(
             exclude_internal_functions=("exclude_internal_functions" in flags),
         ),
+        activate_trace_logging=False,
     )
 
     assert [
@@ -1105,7 +1108,9 @@ def test_noncode_lines() -> None:
             exclude_function_lines=exclude_function_lines,
             exclude_noncode_lines=exclude_noncode_lines,
         )
-        apply_all_exclusions(filecov, lines=source, options=options)
+        apply_all_exclusions(
+            filecov, lines=source, options=options, activate_trace_logging=False
+        )
 
         return [
             f"normal:{linecov.count}"

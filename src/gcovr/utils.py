@@ -350,6 +350,7 @@ def get_md5_hexdigest(data: bytes) -> str:
     return md5(data, usedforsecurity=False).hexdigest()  # nosec # Not used for security
 
 
+@functools.lru_cache(maxsize=128)
 def read_source_file(
     source_encoding: str, filename: Path, max_line_number: int
 ) -> list[str]:
