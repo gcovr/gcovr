@@ -20,14 +20,14 @@ New features and notable changes:
 
 Bug fixes and small improvements:
 
-- Restore wildcard matching in directory names for :option:`--json-add-tracefile`
-  and :option:`--cobertura-add-tracefile`. (:issue:`1351`)
 - Do not delete an output path that is not a regular file, such as ``/dev/null``,
   when checking that it can be written. (:issue:`1345`)
 - Normalize the ``../`` in all filenames and paths coming from user, ``gcov``
   or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
   by a filter, a regression in 8.9. (:issue:`1348`)
+- Restore wildcard matching in directory names for :option:`--json-add-tracefile`
+  and :option:`--cobertura-add-tracefile`. (:issue:`1351`)
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)

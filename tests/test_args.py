@@ -1030,7 +1030,7 @@ def test_json_compare_with_several_cobertura_tracefile(
     )
 
 
-@pytest.mark.parametrize("use_config", [True, False])
+@pytest.mark.parametrize("source", ["config", "relative", "absolute"])
 @pytest.mark.parametrize(
     ("option", "suffix"),
     [("add-tracefile", "json"), ("cobertura-add-tracefile", "xml")],
@@ -1040,8 +1040,7 @@ def test_tracefiles_in_subdirectories(
     tmp_path: Path,
     option: str,
     suffix: str,
-    *,
-    use_config: bool,
+    source: str,
 ) -> None:
     """Expand directory wildcards while keeping the config directory literal."""
     from html import escape  # noqa: PLC0415
@@ -1069,12 +1068,20 @@ def test_tracefiles_in_subdirectories(
         (shard / f"coverage.{suffix}").write_text(report, encoding="utf-8")
 
     pattern = f"runs/**/coverage.{suffix}"
-    if use_config:
+    if source == "config":
         config = tmp_path / "[ci]" / "gcovr.cfg"
         config.write_text(f"{option} = {pattern}\n", encoding="utf-8")
         gcovr_exec.gcovr("--config", config, "--json", cwd=tmp_path)
     else:
-        gcovr_exec.gcovr(f"--{option}", f"[[]ci]/{pattern}", "--json", cwd=tmp_path)
+        from glob import escape as escape_glob  # noqa: PLC0415
+
+        prefix = tmp_path / "[ci]" if source == "absolute" else Path("[ci]")
+        gcovr_exec.gcovr(
+            f"--{option}",
+            f"{escape_glob(str(prefix))}/{pattern}",
+            "--json",
+            cwd=tmp_path,
+        )
     assert {f["file"] for f in json.loads(gcovr_exec.out)["files"]} == {
         "first.c",
         "second.c",

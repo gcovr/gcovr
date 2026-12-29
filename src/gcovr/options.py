@@ -31,7 +31,7 @@ from typing import Any, Callable
 
 from .filter import AbsoluteFilter, Filter, RelativeFilter
 from .logging import LOGGER
-from .utils import relpath
+from .utils import normpath, relpath
 
 
 def check_percentage(value: str) -> float:
@@ -82,8 +82,8 @@ def relative_path(value: str, basedir: Path | None = None) -> Path:
 
 
 def expand_tracefiles(
-    value: str | Path | tuple[Path, str],
-) -> tuple[Path, list[Path]]:
+    value: str | tuple[Path, str],
+) -> tuple[str, list[Path]]:
     """Return the pattern for diagnostics and the matching tracefiles in order."""
     if isinstance(value, tuple):
         # The config directory is literal, even if its name contains glob syntax.
@@ -91,7 +91,9 @@ def expand_tracefiles(
     else:
         basedir, pattern = Path(), str(value)
     matches = glob(pattern, root_dir=basedir, recursive=True)  # noqa: PTH207
-    return basedir / pattern, [basedir / match for match in sorted(matches)]
+    return str(basedir / pattern), [
+        normpath(basedir / match) for match in sorted(matches)
+    ]
 
 
 class FilterOption:

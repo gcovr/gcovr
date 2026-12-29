@@ -31,7 +31,7 @@ from ...data_model.merging import (
 from ...filter import is_file_excluded
 from ...logging import LOGGER
 from ...options import Options, expand_tracefiles
-from ...utils import GZIP_SUFFIX, normpath
+from ...utils import GZIP_SUFFIX
 
 
 #
@@ -53,8 +53,7 @@ def read_report(options: Options) -> CoverageContainer:
                 raise RuntimeError(msg)
 
             # Do not use a set to keep the order
-            for match in tracefiles:
-                tracefile = normpath(match)
+            for tracefile in tracefiles:
                 if tracefile not in datafiles:
                     datafiles.append(tracefile)
 
