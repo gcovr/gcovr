@@ -31,9 +31,13 @@ Bug fixes and small improvements:
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
+- Use the same line counts as ``llvm-cov`` if :option:`--llvm-profdata-executable`
+  is used. (:issue:`1356`)
 - Fix the branch, the pull request number and the job ID in the
   :option:`--coveralls` report if it is created in GitHub Actions, and add the
   run attempt. (:issue:`1359`)
+- Read the branches of Cobertura reports from .NET tools like ``coverlet``,
+  which write ``branch="True"``. (:issue:`1360`)
 
 Documentation:
 
@@ -49,6 +53,7 @@ Known bugs:
 - :ref:`fix_1348`
 - :ref:`fix_1351`
 - :ref:`fix_1354`
+- :ref:`fix_1356`
 
 New features and notable changes:
 
@@ -93,6 +98,7 @@ Known bgs:
 - :ref:`fix_1339`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1356`
 
 New features and notable changes:
 
@@ -120,6 +126,7 @@ Known bugs:
 - :ref:`fix_1320`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1356`
 
 Breaking changes:
 
@@ -198,6 +205,7 @@ Known bugs:
 - :ref:`fix_1290`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1356`
 
 Breaking changes:
 
@@ -229,6 +237,7 @@ Known bugs:
 - :ref:`fix_1290`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1356`
 
 Breaking changes:
 
