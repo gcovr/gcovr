@@ -17,6 +17,7 @@ The following developers contributed to gcovr (ordered alphabetically):
     Cary Converse,
     Cezary Gapiński,
     Cheng-Yeh(Ken) Chung,
+    Chinmay Shringi,
     Christian Granzin,
     Christian Taedcke,
     Dave George,

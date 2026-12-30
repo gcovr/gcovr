@@ -100,7 +100,7 @@ def write_report(
         class_elem.set("branch-rate", _rate(stats.branch))
         class_elem.set("complexity", "0.0")
 
-        package_data.classes_xml[class_name] = class_elem
+        package_data.classes_xml[(class_name, fname)] = class_elem
         package_data.stats += stats
 
     for package_name, package_data in sorted(packages.items()):
@@ -129,7 +129,7 @@ def write_report(
 class PackageData:
     """Data class holding the package data."""
 
-    classes_xml: dict[str, etree._Element]
+    classes_xml: dict[tuple[str, str], etree._Element]
     stats: SummarizedStats
 
 
