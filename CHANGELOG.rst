@@ -39,6 +39,8 @@ Bug fixes and small improvements:
 - Fix crash of :option:`--exclude-unreachable-branches` and
   :option:`--exclude-noncode-lines` if :option:`--llvm-profdata-executable`
   is used. (:issue:`1358`)
+- Try :option:`--gcov-object-directory` for relative source paths in gcov JSON
+  before using the build directory recorded in a cached ``.gcno`` file. (:issue:`1363`)
 
 Documentation:
 

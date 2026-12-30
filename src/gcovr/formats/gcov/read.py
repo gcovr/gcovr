@@ -232,6 +232,7 @@ def process_gcov_json_data(
     for filecov, source_lines in json.parse_coverage(
         data_fname,
         gcov_json_data,
+        obj_dir=options.gcov_objdir,
         include_filter=options.include_filter,
         exclude_filter=options.exclude_filter,
         ignore_parse_errors=options.gcov_ignore_parse_errors,

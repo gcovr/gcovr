@@ -52,6 +52,7 @@ def parse_coverage(
     exclude_filter: tuple[Filter, ...],
     source_encoding: str,
     ignore_parse_errors: set[str] | None,
+    obj_dir: Path | None = None,
     suspicious_hits_threshold: int = SUSPICIOUS_COUNTER,
     activate_trace_logging: bool = False,
 ) -> Iterator[tuple[FileCoverage, list[str]]]:
@@ -88,7 +89,13 @@ def parse_coverage(
 
         fname = Path(file["file"])
         if not fname.is_absolute():
-            fname = fname.absolute() if fname.exists() else (gcov_cwd / fname)
+            if fname.exists():
+                fname = fname.absolute()
+            elif obj_dir is not None and (obj_dir / fname).is_file():
+                # A cached .gcno may record the working directory of another checkout.
+                fname = obj_dir / fname
+            else:
+                fname = gcov_cwd / fname
         fname = normpath(fname)
 
         if is_file_excluded("source file", fname, include_filter, exclude_filter):

@@ -18,13 +18,15 @@
 # pylint: disable=missing-function-docstring,missing-module-docstring
 # cspell:ignore getpreferredencoding
 
+import gzip
 import logging
 import re
 import textwrap
+from json import dumps as json_dumps
 from locale import getpreferredencoding
 from pathlib import Path
 from threading import Event
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from unittest import mock
 
 import pytest
@@ -42,6 +44,9 @@ from gcovr.formats.gcov.parser.common import (
 )
 from gcovr.formats.gcov.workers import Workers
 from gcovr.logging import configure_logging
+
+if TYPE_CHECKING:
+    from tests.conftest import GcovrExecFixture
 
 configure_logging()
 
@@ -826,6 +831,27 @@ def test_relative_working_directory_json() -> None:
                 ignore_parse_errors=set(),
             )
         )
+
+
+def test_json_object_directory(gcovr_exec: "GcovrExecFixture") -> None:
+    """Resolve relative sources from a cached build before applying the root filter."""
+    root = gcovr_exec.output_dir / "checkout"
+    build = root / "build"
+    build.mkdir(parents=True)
+    (root / "src").mkdir()
+    (root / "src/example.c").write_text(
+        "int main(void) { return 0; }\n", encoding="utf-8"
+    )
+    source = _json_with_working_directory(
+        str(gcovr_exec.output_dir / "old" / "build"), "../src/example.c"
+    )
+    with gzip.open(build / "example.gcov.json.gz", "wt", encoding="utf-8") as out:
+        out.write(json_dumps(source))
+
+    gcovr_exec.gcovr(
+        "--gcov-use-existing-files", "--gcov-object-directory", "build", cwd=root
+    )
+    assert "src/example.c" in gcovr_exec.out
 
 
 def test_absolute_working_directory_json(tmp_path: Path) -> None:
