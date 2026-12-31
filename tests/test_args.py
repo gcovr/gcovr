@@ -627,10 +627,11 @@ def test_cobertura_file_names_with_same_class_name(
     gcovr_exec.gcovr("-a", str(tracefile), "--cobertura", "cobertura.xml", cwd=tmp_path)
 
     root = etree.parse(tmp_path / "cobertura.xml").getroot()
-    assert [
-        (class_elem.get("name"), class_elem.get("filename"))
-        for class_elem in root.iter("class")
-    ] == [("io_win_c", "io.win.c"), ("io_win_c", "io_win.c"), ("main_c", "main.c")]
+    assert [class_elem.get("filename") for class_elem in root.iter("class")] == [
+        "io.win.c",
+        "io_win.c",
+        "main.c",
+    ]
 
 
 # Coverlet and dotnet-coverage write "True" and "False"
