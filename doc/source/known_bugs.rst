@@ -9,6 +9,27 @@ Known bugs
 This list contains bugs for version 6.0 and newer, always check the latest
 version of this file available `here <https://gcovr.com/en/latest/known_bugs.html>`_.
 
+.. _fix_1365:
+
+Wrong line checksums in LCOV report
+-----------------------------------
+
+.. list-table::
+
+   * - Introduced
+     - :ref:`release_7_0`
+
+   * - Fixed
+     - :ref:`next_release`, :issue:`1365`
+
+The checksums of the source lines in the ``LCOV`` report are written as
+hexadecimal numbers but LCOV uses base64. ``genhtml`` from LCOV 2.0 and older
+always compares them and stops with ``ERROR: checksum mismatch``. Newer versions
+only compare them if ``--checksum`` is used.
+
+If a line has no checksum, e.g. because it was read with
+:option:`--cobertura-add-tracefile`, the text ``None`` is written instead.
+
 .. _fix_1356:
 
 Wrong line counts for LLVM source based code coverage
