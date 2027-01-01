@@ -39,6 +39,8 @@ Bug fixes and small improvements:
 - Fix crash of :option:`--exclude-unreachable-branches` and
   :option:`--exclude-noncode-lines` if :option:`--llvm-profdata-executable`
   is used. (:issue:`1358`)
+- Fix missing files in the Cobertura report if the names of files in the same
+  directory only differ in ``.`` and ``_``. (:issue:`1364`)
 
 Documentation:
 

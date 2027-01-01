@@ -29,6 +29,7 @@ import typing
 from pathlib import Path
 
 import pytest
+from lxml import etree  # nosec # Data is trusted.
 
 from gcovr.data_model.coverage import FileCoverage
 from gcovr.data_model.version import FORMAT_VERSION
@@ -598,6 +599,39 @@ def test_html_injection_via_json(
     assert str(markupsafe.escape(script)) in gcovr_exec.out, (
         f"--- got:\n{gcovr_exec.out}\n---"
     )
+
+
+def test_cobertura_file_names_with_same_class_name(
+    gcovr_exec: "GcovrExecFixture", tmp_path: Path
+) -> None:
+    """Test that files which only differ in "." and "_" are all in the report."""
+    filenames = ["io.win.c", "io_win.c", "main.c"]
+    tracefile = tmp_path / "coverage.json"
+    tracefile.write_text(
+        json.dumps(
+            {
+                "gcovr/format_version": FORMAT_VERSION,
+                "files": [
+                    {
+                        "file": filename,
+                        "functions": [],
+                        "lines": [{"line_number": 1, "count": 1, "branches": []}],
+                    }
+                    for filename in filenames
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    gcovr_exec.gcovr("-a", str(tracefile), "--cobertura", "cobertura.xml", cwd=tmp_path)
+
+    root = etree.parse(tmp_path / "cobertura.xml").getroot()
+    assert [class_elem.get("filename") for class_elem in root.iter("class")] == [
+        "io.win.c",
+        "io_win.c",
+        "main.c",
+    ]
 
 
 # Coverlet and dotnet-coverage write "True" and "False"
