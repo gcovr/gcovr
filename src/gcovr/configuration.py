@@ -258,8 +258,7 @@ def _get_value_from_config_entry(
         if cfg_entry.filename is None:
             msg = "Conversion function must derive base directory from filename"
             raise AssertionError(msg)
-        basedir = cfg_entry.filename.parent
-        value = basedir / cfg_entry.value
+        value = (cfg_entry.filename.parent, cfg_entry.value)
     else:
         value = cfg_entry.value
 

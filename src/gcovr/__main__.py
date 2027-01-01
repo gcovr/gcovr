@@ -320,13 +320,6 @@ def main(args: list[str] | None = None) -> int:  # pylint: disable=too-many-retu
     options.root_dir = normpath(Path(options.root).absolute())
     options.root = str(options.root)
 
-    for name in (
-        "cobertura_tracefile",
-        "json_tracefile",
-    ):
-        if value := getattr(options, name):
-            setattr(options, name, [Path(e) for e in value])
-
     #
     # Setup filters
     #

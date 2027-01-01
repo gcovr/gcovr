@@ -26,6 +26,24 @@ If :option:`--llvm-profdata-executable` is used, the line counts can differ from
 ``llvm-cov``. For example, the closing brace of a block which was never executed
 can be reported as covered.
 
+.. _fix_1351:
+
+Directory wildcards are ignored when adding tracefiles
+------------------------------------------------------
+
+.. list-table::
+
+   * - Introduced
+     - :ref:`release_8_9`
+
+   * - Fixed
+     - :ref:`next_release`, :issue:`1351`
+
+With :option:`--json-add-tracefile` or :option:`--cobertura-add-tracefile`,
+only the filename is checked for wildcards. For example,
+``reports/**/coverage.json`` fails to find reports in subdirectories.
+As a workaround, pass each report by name.
+
 .. _fix_1354:
 
 Only the first source directory of a Cobertura report is used

@@ -26,6 +26,8 @@ Bug fixes and small improvements:
   or ``clang``. (:issue:`1352`)
 - Fix crash with ``ValueError`` when a file outside the root directory is included
   by a filter, a regression in 8.9. (:issue:`1348`)
+- Restore wildcard matching in directory names for :option:`--json-add-tracefile`
+  and :option:`--cobertura-add-tracefile`. (:issue:`1351`)
 - Use all source directories of a Cobertura report given with
   :option:`--cobertura-add-tracefile` instead of only the first one.
   (:issue:`1354`)
@@ -54,6 +56,7 @@ Internal changes:
 Known bugs:
 
 - :ref:`fix_1348`
+- :ref:`fix_1351`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
 

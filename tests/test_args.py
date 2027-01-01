@@ -694,7 +694,7 @@ def test_import_valid_cobertura_file(tmp_path: Path, true: str, false: str) -> N
     opts = merge_options_and_set_defaults(
         [
             {
-                "cobertura_tracefile": [tempfile],
+                "cobertura_tracefile": [str(tempfile)],
                 "include_filter": [AlwaysMatchFilter()],
                 "root": tmp_path,
             }
@@ -787,7 +787,7 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
     opts = merge_options_and_set_defaults(
         [
             {
-                "cobertura_tracefile": [tempfile],
+                "cobertura_tracefile": [str(tempfile)],
                 "include_filter": [AlwaysMatchFilter()],
                 "root": tmp_path,
             }
@@ -809,15 +809,16 @@ def test_import_cobertura_file_with_several_sources(tmp_path: Path) -> None:
 
 
 def test_invalid_cobertura_file(gcovr_exec: "GcovrExecFixture") -> None:
+    pattern = "/*.FileDoesNotExist.*"
     gcovr_exec.gcovr(
         "--cobertura-add-tracefile",
-        "/*.FileDoesNotExist.*",
+        pattern,
         exitcode_ok=64,
     )
     gcovr_exec.check_log(
         (
             logging.ERROR,
-            "Bad --cobertura-add-tracefile option.\n\tThe specified file does not exist.",
+            f"Bad --cobertura-add-tracefile={pattern} option.\n\tThe specified file does not exist.",
         ),
         compare="contains",
     )
@@ -1062,6 +1063,64 @@ def test_json_compare_with_several_cobertura_tracefile(
     gcovr_exec.check_log(
         (logging.ERROR, "A Cobertura tracefile is not possible with --json-compare.")
     )
+
+
+@pytest.mark.parametrize("source", ["config", "relative", "absolute"])
+@pytest.mark.parametrize(
+    ("option", "suffix"),
+    [("add-tracefile", "json"), ("cobertura-add-tracefile", "xml")],
+)
+def test_tracefiles_in_subdirectories(
+    gcovr_exec: "GcovrExecFixture",
+    tmp_path: Path,
+    option: str,
+    suffix: str,
+    source: str,
+) -> None:
+    """Expand directory wildcards while keeping the config directory literal."""
+    from html import escape  # noqa: PLC0415
+
+    for directory, name in (
+        ("[ci]/runs/one", "first"),
+        ("[ci]/runs/two/nested", "second"),
+        ("c/runs/one", "other"),
+    ):
+        shard = tmp_path / directory
+        shard.mkdir(parents=True)
+        if suffix == "json":
+            report = json.dumps(
+                {
+                    "gcovr/format_version": FORMAT_VERSION,
+                    "files": [{"file": f"{name}.c", "functions": [], "lines": []}],
+                }
+            )
+        else:
+            report = (
+                f"<coverage><sources><source>{escape(tmp_path.as_posix())}</source></sources>"
+                f'<packages><package><classes><class filename="{name}.c"/>'
+                "</classes></package></packages></coverage>"
+            )
+        (shard / f"coverage.{suffix}").write_text(report, encoding="utf-8")
+
+    pattern = f"runs/**/coverage.{suffix}"
+    if source == "config":
+        config = tmp_path / "[ci]" / "gcovr.cfg"
+        config.write_text(f"{option} = {pattern}\n", encoding="utf-8")
+        gcovr_exec.gcovr("--config", config, "--json", cwd=tmp_path)
+    else:
+        from glob import escape as escape_glob  # noqa: PLC0415
+
+        prefix = tmp_path / "[ci]" if source == "absolute" else Path("[ci]")
+        gcovr_exec.gcovr(
+            f"--{option}",
+            f"{escape_glob(str(prefix))}/{pattern}",
+            "--json",
+            cwd=tmp_path,
+        )
+    assert {f["file"] for f in json.loads(gcovr_exec.out)["files"]} == {
+        "first.c",
+        "second.c",
+    }
 
 
 def test_json_tracefile_with_useless_option(

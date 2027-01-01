@@ -19,7 +19,6 @@
 
 import gzip
 import json
-from glob import glob
 from pathlib import Path
 
 from ...data_model import version
@@ -31,8 +30,8 @@ from ...data_model.merging import (
 )
 from ...filter import is_file_excluded
 from ...logging import LOGGER
-from ...options import Options
-from ...utils import GZIP_SUFFIX, normpath
+from ...options import Options, expand_tracefiles
+from ...utils import GZIP_SUFFIX
 
 
 #
@@ -45,20 +44,10 @@ def read_report(options: Options) -> CoverageContainer:
         datafiles = list[Path]()
 
         for tracefile_glob in options.json_tracefile:
-            root_dir = tracefile_glob.parent
-            tracefiles = [
-                normpath(root_dir / e)
-                for e in sorted(
-                    glob(  # noqa: PTH207
-                        tracefile_glob.name,
-                        root_dir=str(root_dir),
-                        recursive=True,
-                    )
-                )
-            ]
+            pattern, tracefiles = expand_tracefiles(tracefile_glob)
             if not tracefiles:
                 msg = (
-                    f"Bad --json-add-tracefile={tracefile_glob} option.\n"
+                    f"Bad --json-add-tracefile={pattern} option.\n"
                     "\tThe specified file does not exist."
                 )
                 raise RuntimeError(msg)
