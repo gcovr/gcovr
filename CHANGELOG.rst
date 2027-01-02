@@ -41,6 +41,8 @@ Bug fixes and small improvements:
   is used. (:issue:`1358`)
 - Fix the line checksums in the :option:`--lcov` report. ``genhtml`` from LCOV
   2.0 and older stopped with a checksum mismatch. (:issue:`1365`)
+- Fix missing files in the Cobertura report if the names of files in the same
+  directory only differ in ``.`` and ``_``. (:issue:`1364`)
 
 Documentation:
 
