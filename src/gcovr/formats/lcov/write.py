@@ -162,7 +162,7 @@ def _checksum_field(linecov: LineCoverage) -> str:
 
     digest = bytes.fromhex(linecov.md5)
     if sys.version_info >= (3, 15):
-        byte_string = b64encode(digest, padded=False)
+        byte_string = b64encode(digest, padded=False)  # pylint: disable=unexpected-keyword-arg
     else:
         byte_string = b64encode(digest).rstrip(b"=")
     return f",{byte_string.decode()}"
