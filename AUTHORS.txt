@@ -13,6 +13,7 @@ The following developers contributed to gcovr (ordered alphabetically):
     Arvin Schnell,
     Attie Grande,
     Bernhard Breinbauer,
+    buihdk,
     Carlos Jenkins,
     Cary Converse,
     Cezary Gapiński,

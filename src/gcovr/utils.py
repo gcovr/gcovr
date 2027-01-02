@@ -351,10 +351,8 @@ def get_md5_hexdigest(data: bytes) -> str:
 
 
 @functools.lru_cache(maxsize=128)
-def read_source_file(
-    source_encoding: str, filename: Path, max_line_number: int
-) -> list[str]:
-    """Read in the source file and fill up lines if needed."""
+def read_encoded_source_file(filename: Path, max_line_number: int) -> list[bytes]:
+    """Read in the source file without decoding it and fill up lines if needed."""
     source_lines: list[bytes] = []
     try:
         source_lines = Path(filename).read_bytes().splitlines()
@@ -385,4 +383,15 @@ def read_source_file(
         source_lines = [b""] * max_line_number
         source_lines[0] = f"/* {message} */".encode()
 
-    return [line.decode(source_encoding, errors="replace") for line in source_lines]
+    return source_lines
+
+
+@functools.lru_cache(maxsize=128)
+def read_source_file(
+    source_encoding: str, filename: Path, max_line_number: int
+) -> list[str]:
+    """Read in the source file, decode it and fill up lines if needed."""
+    return [
+        line.decode(source_encoding, errors="replace")
+        for line in read_encoded_source_file(filename, max_line_number)
+    ]

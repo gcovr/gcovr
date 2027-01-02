@@ -994,6 +994,49 @@ def test_lcov_report_name_with_spaces(gcovr_exec: "GcovrExecFixture") -> None:
     )
 
 
+def test_lcov_checksum(gcovr_exec: "GcovrExecFixture", tmp_path: Path) -> None:
+    """Test that the line checksum is the same as from geninfo --checksum."""
+    (tmp_path / "main.c").write_text("static int classify(int n)\n{\n")
+    tracefile = tmp_path / "coverage.json"
+    tracefile.write_text(
+        json.dumps(
+            {
+                "gcovr/format_version": FORMAT_VERSION,
+                "files": [
+                    {
+                        "file": "main.c",
+                        "lines": [
+                            {
+                                "line_number": 1,
+                                "count": 2,
+                                "branches": [],
+                                "gcovr/md5": "1857a0b2324d8ea77fdc3f9735eb9268",
+                            },
+                            # Without checksum, e.g. from a Cobertura report
+                            {"line_number": 2, "count": 0, "branches": []},
+                        ],
+                        "functions": [],
+                    }
+                ],
+            }
+        )
+    )
+    gcovr_exec.gcovr(
+        "--json-add-tracefile",
+        "coverage.json",
+        "--lcov",
+        "coverage.lcov",
+        cwd=tmp_path,
+    )
+    lines = [
+        line
+        for line in (tmp_path / "coverage.lcov").read_text().splitlines()
+        if line.startswith("DA:")
+    ]
+    # cspell:ignore Fegsj Njqd
+    assert lines == ["DA:1,2,GFegsjJNjqd/3D+XNeuSaA", "DA:2,0"]
+
+
 @pytest.mark.parametrize(
     ("name", "option"),
     [

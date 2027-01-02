@@ -39,6 +39,9 @@ Bug fixes and small improvements:
 - Fix crash of :option:`--exclude-unreachable-branches` and
   :option:`--exclude-noncode-lines` if :option:`--llvm-profdata-executable`
   is used. (:issue:`1358`)
+- Fix the line checksums in the :option:`--lcov` report. ``genhtml`` from LCOV
+  2.0 and older stopped with a checksum mismatch. The checksum is calculated from
+  the encoded source line, the same as LCOV does. (:issue:`1365`)
 - Fix missing files in the Cobertura report if the names of files in the same
   directory only differ in ``.`` and ``_``. (:issue:`1364`)
 
@@ -56,6 +59,7 @@ Known bugs:
 - :ref:`fix_1348`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
+- :ref:`fix_1365`
 
 New features and notable changes:
 
@@ -101,6 +105,7 @@ Known bgs:
 - :ref:`fix_1342`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
+- :ref:`fix_1365`
 
 New features and notable changes:
 
@@ -129,6 +134,7 @@ Known bugs:
 - :ref:`fix_1342`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -208,6 +214,7 @@ Known bugs:
 - :ref:`fix_1342`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -240,6 +247,7 @@ Known bugs:
 - :ref:`fix_1342`
 - :ref:`fix_1354`
 - :ref:`fix_1356`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -347,6 +355,7 @@ Known bugs:
 - :ref:`fix_1270`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -462,6 +471,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -528,6 +538,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -559,6 +570,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -594,6 +606,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 
@@ -664,6 +677,7 @@ Internal changes:
 Known bugs:
 
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Fix tagging issue of 7.1, no functional change.
 
@@ -681,6 +695,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 New features and notable changes:
 
@@ -718,6 +733,7 @@ Known bugs:
 - :ref:`fix_1197`
 - :ref:`fix_1342`
 - :ref:`fix_1354`
+- :ref:`fix_1365`
 
 Breaking changes:
 

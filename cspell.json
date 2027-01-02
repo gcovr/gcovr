@@ -92,6 +92,8 @@
         "gcno",
         "gcov",
         "gcovr",
+        "genhtml",
+        "geninfo",
         "gitbugtraq",
         "Gitter",
         "Godbolt",

@@ -35,7 +35,12 @@ from ....data_model.coverage import CodeRegion, FileCoverage
 from ....data_model.merging import FUNCTION_MAX_LINE_MERGE_OPTIONS, MergeOptions
 from ....filter import Filter, is_file_excluded
 from ....logging import LOGGER
-from ....utils import get_md5_hexdigest, normpath, read_source_file
+from ....utils import (
+    get_md5_hexdigest,
+    normpath,
+    read_encoded_source_file,
+    read_source_file,
+)
 from .common import (
     SUSPICIOUS_COUNTER,
     check_gcov_integer,
@@ -99,19 +104,20 @@ def parse_coverage(
         max_line_number = (
             max(line["line_number"] for line in file["lines"]) if file["lines"] else 1
         )
-        encoded_source_lines = read_source_file(source_encoding, fname, max_line_number)
+        source_lines = read_source_file(source_encoding, fname, max_line_number)
 
         yield (
             _parse_file_node(
                 data_fname,
                 gcov_file_node=file,
                 filename=fname,
-                source_lines=encoded_source_lines,
+                source_lines=source_lines,
+                encoded_source_lines=read_encoded_source_file(fname, max_line_number),
                 ignore_parse_errors=ignore_parse_errors,
                 suspicious_hits_threshold=suspicious_hits_threshold,
                 activate_trace_logging=activate_trace_logging,
             ),
-            encoded_source_lines,
+            source_lines,
         )
 
 
@@ -121,6 +127,7 @@ def _parse_file_node(
     gcov_file_node: dict[str, Any],
     filename: Path,
     source_lines: list[str],
+    encoded_source_lines: list[bytes],
     ignore_parse_errors: set[str] | None,
     suspicious_hits_threshold: int = SUSPICIOUS_COUNTER,
     activate_trace_logging: bool = False,
@@ -137,6 +144,7 @@ def _parse_file_node(
         gcov_file_node: one of the "files" node in the gcov json format
         filename: for error reports
         source_lines: decoded source code lines, for reporting
+        encoded_source_lines: source code lines as in the file, for the checksum
         ignore_parse_errors: which errors should be converted to warnings
         suspicious_hits_threshold: Threshold for detecting suspicious hits.
         activate_trace_logging: Activate trace commands.
@@ -174,9 +182,7 @@ def _parse_file_node(
             ),
             function_name=line.get("function_name"),
             block_ids=line["block_ids"],
-            md5=get_md5_hexdigest(
-                source_lines[line["line_number"] - 1].encode("UTF-8")
-            ),
+            md5=get_md5_hexdigest(encoded_source_lines[line["line_number"] - 1]),
         )
         for branch in line["branches"]:
             linecov.insert_branch_coverage(
