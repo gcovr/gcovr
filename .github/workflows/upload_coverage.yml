@@ -35,8 +35,8 @@ jobs:
           ${partial_upload} -l python --force-coverage-parser cobertura -r coverage-merged/coverage.xml
           ${partial_upload} -l C --force-coverage-parser cobertura -r 'coverage-reference/cobertura.xml'
           ${partial_upload} -l C --force-coverage-parser clover -r 'coverage-reference/clover.xml'
-          ${partial_upload} -l C --force-coverage-parser jacoco -r 'coverage-reference/jacoco.xml' || echo ignored
-          ${partial_upload} -l C --force-coverage-parser lcov -r 'coverage-reference/coverage.lcov'
+          ${partial_upload} -l C --force-coverage-parser jacoco -r 'coverage-reference/jacoco.xml' || true
+          ${partial_upload} -l C --force-coverage-parser lcov -r 'coverage-reference/coverage.lcov' || true
         env:
           CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
 
