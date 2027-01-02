@@ -42,6 +42,7 @@ from gcovr.formats.gcov.parser.common import (
 )
 from gcovr.formats.gcov.workers import Workers
 from gcovr.logging import configure_logging
+from gcovr.utils import get_md5_hexdigest
 
 configure_logging()
 
@@ -785,6 +786,41 @@ def test_negative_branch_count_ignored_json(
         assert message[2] == "Ignored 2 negative hits overall."
     else:
         assert len(messages) == number_of_warnings
+
+
+@pytest.mark.parametrize("source_encoding", ["cp1252", "UTF-8"])
+def test_json_checksum_of_encoded_line(tmp_path: Path, source_encoding: str) -> None:
+    """Test that the checksum is calculated from the line as it is in the file."""
+    line = 'puts("caf\u00e9");'.encode("cp1252")
+    (tmp_path / "main.c").write_bytes(line + b"\n")
+    source = _json_with_working_directory(str(tmp_path), "main.c")
+
+    ((filecov, _),) = json.parse_coverage(
+        Path("example.gcov.json.gz"),
+        source,
+        source_encoding=source_encoding,
+        include_filter=(AlwaysMatchFilter(),),
+        exclude_filter=(),
+        ignore_parse_errors=set(),
+    )
+
+    assert [linecov.md5 for linecov in filecov.linecov()] == [get_md5_hexdigest(line)]
+
+
+def test_text_checksum_of_encoded_line() -> None:
+    """Test that the checksum is calculated with the encoding of the source file."""
+    line = 'puts("caf\u00e9");'
+    filecov, _ = text.parse_coverage(
+        Path("main.c.gcov"),
+        filename=Path("main.c"),
+        lines=[f"        1:    1:{line}"],
+        ignore_parse_errors=None,
+        source_encoding="cp1252",
+    )
+
+    assert [linecov.md5 for linecov in filecov.linecov()] == [
+        get_md5_hexdigest(line.encode("cp1252"))
+    ]
 
 
 def _json_with_working_directory(

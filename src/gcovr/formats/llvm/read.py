@@ -55,6 +55,7 @@ from ...options import Options
 from ...utils import (
     get_md5_hexdigest,
     normpath,
+    read_encoded_source_file,
     read_source_file,
     search_file,
     write_json_output,
@@ -127,14 +128,18 @@ def read_report(options: Options) -> CoverageContainer:
             profraw_file.unlink()
 
     for filecov in sorted(covdata.filecov(recurse=True)):
+        max_line_number = max(
+            linecov_collection.lineno for linecov_collection in filecov.lines()
+        )
         source_lines = read_source_file(
-            options.source_encoding,
-            filecov.filename,
-            max(linecov_collection.lineno for linecov_collection in filecov.lines()),
+            options.source_encoding, filecov.filename, max_line_number
+        )
+        encoded_source_lines = read_encoded_source_file(
+            filecov.filename, max_line_number
         )
         for linecov_collection in filecov.lines():
             linecov_collection.md5 = get_md5_hexdigest(
-                source_lines[linecov_collection.lineno - 1].encode("UTF-8")
+                encoded_source_lines[linecov_collection.lineno - 1]
             )
 
         if options.show_decision:

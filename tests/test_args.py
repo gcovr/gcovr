@@ -1021,17 +1021,17 @@ def test_lcov_checksum(gcovr_exec: "GcovrExecFixture", tmp_path: Path) -> None:
             }
         )
     )
-    lcov_file = tmp_path / "coverage.lcov"
     gcovr_exec.gcovr(
-        "--root",
-        str(tmp_path),
         "--json-add-tracefile",
-        str(tracefile),
+        "coverage.json",
         "--lcov",
-        str(lcov_file),
+        "coverage.lcov",
+        cwd=tmp_path,
     )
     lines = [
-        line for line in lcov_file.read_text().splitlines() if line.startswith("DA:")
+        line
+        for line in (tmp_path / "coverage.lcov").read_text().splitlines()
+        if line.startswith("DA:")
     ]
     # cspell:ignore Fegsj Njqd
     assert lines == ["DA:1,2,GFegsjJNjqd/3D+XNeuSaA", "DA:2,0"]

@@ -316,6 +316,7 @@ def process_gcov_text_data(
         suspicious_hits_threshold=options.gcov_suspicious_hits_threshold,
         activate_trace_logging=activate_trace_logging,
         use_existing_files=options.gcov_use_existing_files,
+        source_encoding=options.source_encoding,
     )
 
     apply_all_exclusions(

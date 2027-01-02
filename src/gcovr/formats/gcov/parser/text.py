@@ -257,6 +257,7 @@ def parse_coverage(
     suspicious_hits_threshold: int = SUSPICIOUS_COUNTER,
     activate_trace_logging: bool = False,
     use_existing_files: bool = False,
+    source_encoding: str = "UTF-8",
 ) -> tuple[FileCoverage, list[str]]:
     """
     Extract coverage data from a gcov report.
@@ -273,6 +274,7 @@ def parse_coverage(
         suspicious_hits_threshold: Threshold for detecting suspicious hits.
         activate_trace_logging: Activate trace commands.
         use_existing_files: Use existing gcov files.
+        source_encoding: The encoding of the source code, for the checksum.
 
 
     Returns:
@@ -358,6 +360,7 @@ def parse_coverage(
                 line,
                 filecov=filecov,
                 activate_trace_logging=activate_trace_logging,
+                source_encoding=source_encoding,
             )
         except Exception as ex:  # pylint: disable=broad-except  # noqa: BLE001, PERF203
             lines_with_errors.append((raw_line, ex))
@@ -492,6 +495,7 @@ def _gather_coverage_from_line(
     *,
     filecov: FileCoverage,
     activate_trace_logging: bool,
+    source_encoding: str = "UTF-8",
 ) -> _ParserState:
     """
     Interpret a Line, updating the FileCoverage, and transitioning ParserState.
@@ -565,7 +569,9 @@ def _gather_coverage_from_line(
                 lineno=lineno,
                 count=raw_count,
                 function_name=state.function_name,
-                md5=get_md5_hexdigest(source_code.encode("UTF-8")),
+                md5=get_md5_hexdigest(
+                    source_code.encode(source_encoding, errors="replace")
+                ),
             )
             state = state._replace(last_linecov=linecov)
             if not state.function_specialization:
